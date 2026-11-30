@@ -1,10 +1,44 @@
 # Roadmap Jardin Sonore
 
+## Symfony 8.2 — montée demandée et adoption progressive
+
+Montée locale réalisée le 30 novembre 2026 sur `chore/symfony-8-2` : Symfony **8.2.0**, Symfony UX **3.8.0**, LiveComponent **3.8.1** et Flex **2.12.0**. Validation : 830 tests / 4 318 assertions sans échec, mêmes 2 dépréciations et 16 notices que la référence 8.1 ; PHPStan, style, Composer, prérequis PHP, conteneur, 170 templates Twig et cache prod valides ; 86 assets compilés, front et connexion backend HTTP 200, audit Composer sans avis de sécurité. Aucune adaptation du code métier ni migration nécessaire. Revue indépendante sans régression identifiée. **Déploiement autorisé le 30 novembre ; livraison en préparation sous `deploy-symfony82-20261130-01`.**
+
+Plan : [montée Symfony 8.2](docs/superpowers/plans/2026-11-30-symfony-8-2.md). La montée porte sur la compatibilité ; les possibilités suivantes seront évaluées progressivement sur un besoin concret :
+
+| Piste | Application possible / garde-fou |
+| --- | --- |
+| Formulaires DTO avec `AsFormType` / `FormField`, déduction des types et construction readonly | Essayer un petit formulaire applicatif ; garder les attributs hors domaine et les FormType complexes quand ils restent utiles. |
+| Collections polymorphes et `entry_name`, `BoundsType`, aide par choix et tri traduit | Blocs de contenu, listes éditables et filtres min/max ; vérifier identité des nouvelles lignes et thème commun. |
+| Arguments des contrôleurs, `MapQueryString` JSON, dates/en-têtes et `MapEntity` | Simplifier des entrées HTTP avec DTO sans modifier implicitement les contrats ni contourner les repositories de domaine. |
+| ObjectMapper : enums, objets imbriqués et transformations | Essai ciblé sur DTO applicatifs ; conserver les conversions explicites et invariants aux frontières du domaine. |
+| JsonStreamer | Mesurer un gros import JSON, lecture en flux et persistence par lots ; validation, dédoublonnage et erreurs restent métier. Composant antérieur à 8.2, avec support UUID/ULID enrichi en 8.2. |
+| Mailer : débit par transport et timeout SMTP | Vérifier quotas et articulation avec nos handlers, reprises et états après SMTP avant activation. |
+| Modèles distants et contrôle du tracking | Selon fournisseur et besoin éditorial ; aucun suivi ajouté automatiquement. |
+| Messenger : inbox/outbox, flows, cooldown, envois par lots et bus typés | Examiner les besoins PDF/mailing et les transactions existantes ; la déduplication technique ne garantit pas une livraison SMTP exactement une fois. Prioriser la robustesse sur une réécriture des handlers. |
+| Sécurité et RateLimiter | Examiner `user_checker_on_refresh` pour les comptes désactivés, réauthentification récente/sudo pour les actions sensibles, protection contre l’énumération, impersonation et CSRF. Préserver notre authentification portail spécifique et vérifier la limitation des tentatives. |
+| Tests et HTTP Recorder | Assertions Messenger/Mailer, horloge, services de test et appels externes reproductibles ; exclure secrets et données personnelles des captures. |
+| HttpClient, Doctrine, Serializer et Validator | Évaluer au fil des intégrations et imports ; préserver les frontières Doctrine et la validation stricte. |
+| AssetMapper, traductions, DI et outils console | Profiter des améliorations utiles et corriger les dépréciations rencontrées ; vérifier compilation et assets. |
+| Webhooks standards et protection des réseaux privés | Lors d'une intégration réelle ; vérifier formats et signatures du fournisseur. |
+
+Sources : [série officielle 8.2](https://symfony.com/blog/category/living-on-the-edge/8.2), [guide de montée](https://github.com/symfony/symfony/blob/8.2/UPGRADE-8.2.md), [JsonStreamer](https://symfony.com/doc/8.2/serializer/streaming_json.html). Symfony UX suit son propre versionnement : la RFC UX 4.0 n'est pas une fonctionnalité livrée par la montée Symfony 8.2. Point mineur de maintenance : la recette CSRF 8.2 ajoute un fichier YAML à la configuration PHP existante ; les listes fusionnent correctement, une consolidation pourra être faite ultérieurement.
+
+
 Mise à jour le 27 novembre 2026. Ce document est la **seule source de l'état courant, des priorités et du point de reprise**. `AGENTS.md` et `.codex/jardin-sonore-guidelines.md` décrivent la méthode de travail ; les plans, conceptions et bilans datés gardent le détail technique et l'état constaté à leur date. Ne pas reprendre leurs anciennes listes de tâches sans vérifier cette page. L'ordre général est : **visibilité et nouvelles demandes**, puis **gain de temps dans le backoffice**. Les priorités indiquent un ordre de travail, pas un engagement de livraison simultanée.
+
+### Sources de veille et ordre de reprise
+
+- [Documentation Security 8.2](https://symfony.com/doc/8.2/security.html) et [nouveautés Security](https://symfony.com/blog/new-in-symfony-8-2-security-improvements).
+- [Documentation Messenger 8.2](https://symfony.com/doc/8.2/messenger.html), [nouveautés Messenger](https://symfony.com/blog/new-in-symfony-8-2-messenger-improvements) et [changelog du composant](https://github.com/symfony/symfony/blob/8.2/src/Symfony/Component/Messenger/CHANGELOG.md).
+- [Releases Symfony UX](https://github.com/symfony/ux/releases) et changelogs des packages utilisés (LiveComponent, TwigComponent, Turbo, Autocomplete, Map) ; leur versionnement est indépendant du framework.
+- Pour chaque composant, consulter son `CHANGELOG.md` dans la branche 8.2 du dépôt Symfony, puis le guide UPGRADE pour distinguer nouveautés disponibles, activation explicite et changements de comportement.
+
+Suite demandée le 30 novembre : livrer la montée validée, corriger ensuite les deux régressions newsletter signalées ci-dessous avec tests ciblés, puis choisir les premières adoptions 8.2 selon le code réel. Candidats à examiner : contrôles Security de session, robustesse Messenger/Mailer et un petit formulaire DTO ; ObjectMapper et JsonStreamer au prochain besoin de mapping/import mesurable.
 
 ## Newsletter et démarchage — premier lot déployé
 
-**Correctif des transitions d'envoi déployé** : un échec ponctuel ne bloque plus les vagues restantes ; les changements d'état sont conditionnels afin qu'un arrêt concurrent ne soit pas écrasé par le distributeur ou un worker. Une campagne en échec avec des destinataires en attente peut reprendre et reste arrêtable. Suite backend : 830 tests / 4 317 assertions sans échec (16 notices), puis 18 tests ciblés après ajout de l'arrêt en échec ; PHPStan, style et conteneur valides. Déployé sous `deploy-mailing-transitions-20261127-01` (`c7bf1e4d`) ; aucune migration ni aucun envoi réel. Site et backoffice HTTP 200. Les refus par type et l'aperçu de masque signalés dans la revue restent à traiter séparément.
+**Correctif des transitions d'envoi déployé** : un échec ponctuel ne bloque plus les vagues restantes ; les changements d'état sont conditionnels afin qu'un arrêt concurrent ne soit pas écrasé par le distributeur ou un worker. Une campagne en échec avec des destinataires en attente peut reprendre et reste arrêtable. Suite backend : 830 tests / 4 317 assertions sans échec (16 notices), puis 18 tests ciblés après ajout de l'arrêt en échec ; PHPStan, style et conteneur valides. Déployé sous `deploy-mailing-transitions-20261127-01` (`c7bf1e4d`) ; aucune migration ni aucun envoi réel. Site et backoffice HTTP 200. **Reprise de la revue critique (non traitée, chantier arrêté ici) :** (1) un refus de démarchage ne doit pas consommer une demande de confirmation newsletter en attente ; (2) l'aperçu du masque doit refléter l'éligibilité newsletter moderne sans fausser l'aperçu des masques utilisés pour le démarchage. À reprendre séparément, avec tests de régression. Pas d'autre travail demandé pour l'instant.
 
 **Suite préférences et audience — déployée le 27 novembre sous `deploy-newsletter-preferences-20261127-01` (`b2e1c877`).** Branche `feat/newsletter-preferences` : refus newsletter/démarchage distincts, abonnement confirmé indépendant du ciblage, managers public/portail/backoffice harmonisés, contrôle par type jusqu’au worker, masque newsletter réservé et protégé avec copie à la création et aperçu avant réapplication. Le portail transmet seulement les préférences explicitement changées pour ne pas lever un refus plus récent lors d’une sauvegarde de profil. Les sources annuaire/abonnés et leur recouvrement sont visibles avant envoi. Une audience moderne sans critère annuaire n’ajoute pas tout l’annuaire ; les établissements explicitement choisis restent une union ciblée.
 
@@ -471,7 +505,7 @@ Ces idées restent visibles sans être décidées pour le prochain lot.
 | Synchronisation éventuelle du PDF canonique vers Google Drive. | Retrouver le document courant dans l'espace de travail partagé. | Clarifier le besoin et les droits d'accès ; conserver le PDF local comme référence disponible. |
 | Dédoublonnage de l’annuaire et fluidité du CRUD répertoire. | Repérer les fiches en double avec leurs indices, puis éviter les rapprochements automatiques fragiles à l’import. | Une commande de revue en lecture seule et un seuil d’import plus prudent sont en production ; continuer la revue manuelle avant de décider si un écran interne ou un accès MCP est utile. |
 | Aperçus de fichiers dans les outils techniques et import initial de matière pédagogique depuis les séances. | Améliorer les corrections techniques et éviter les ressaisies. | Identifier les usages réels, puis définir le dédoublonnage des instruments, comptines et contenus liés. |
-| Essai des formulaires Symfony sur DTO. | Réduire le code de formulaire si le gain est réel. | Attendre Symfony 8.2 stable, puis essayer un formulaire simple avant toute décision plus large. |
+| Essai des formulaires Symfony sur DTO. | Réduire le code de formulaire si le gain est réel. | Symfony 8.2 validé en local ; essayer un formulaire applicatif simple après livraison avant toute décision plus large. |
 
 ## Références de contexte
 
