@@ -30,7 +30,9 @@ final readonly class MailingPreferenceManager
             if (MailingCampaignType::NEWSLETTER !== $scope) {
                 $emailContactEntity->setOutreachRefused(true)->setOutreachRefusedAt($emailContactEntity->getOutreachRefusedAt() ?? $this->clock->now());
             }
-            $this->entityManager->getConnection()->executeStatement('UPDATE newsletter_subscription_request SET consumed_at = ? WHERE email_contact_id = ? AND consumed_at IS NULL', [$this->clock->now()->format('Y-m-d H:i:s'), $emailContactEntity->getId()]);
+            if (MailingCampaignType::OUTREACH !== $scope) {
+                $this->entityManager->getConnection()->executeStatement('UPDATE newsletter_subscription_request SET consumed_at = ? WHERE email_contact_id = ? AND consumed_at IS NULL', [$this->clock->now()->format('Y-m-d H:i:s'), $emailContactEntity->getId()]);
+            }
         });
     }
 

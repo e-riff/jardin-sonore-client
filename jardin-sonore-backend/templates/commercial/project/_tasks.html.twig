@@ -68,10 +68,11 @@
                     <div class="commercial-dossier__postpone-options">
                         {% set postponeBase = action.dueOn|date('Y-m-d') > 'now'|date('Y-m-d') ? action.dueOn : date('now') %}
                         {% for days, label in {1: 'project.list.one_day', 2: 'project.list.two_days', 7: 'project.list.one_week'} %}
+                            {% set postponeDate = postponeBase|date_modify('+' ~ days ~ ' days') %}
                             <form method="post" action="{{ path('commercial_action_change', {id: action.id, operation: 'postpone'}) }}">
                                 <input type="hidden" name="_token" value="{{ csrf_token('commercial_action_' ~ action.id ~ '_postpone') }}">
-                                <input type="hidden" name="dueOn" value="{{ postponeBase|date_modify('+' ~ days ~ ' days')|date('Y-m-d') }}">
-                                <button type="submit">{{ label|trans({}, 'commercial') }}</button>
+                                <input type="hidden" name="dueOn" value="{{ postponeDate|date('Y-m-d') }}">
+                                <button type="submit">{{ 'project.list.postpone_on'|trans({'%delay%': label|trans({}, 'commercial'), '%date%': postponeDate|date('d/m/Y')}, 'commercial') }}</button>
                             </form>
                         {% endfor %}
                         <form method="post" action="{{ path('commercial_action_change', {id: action.id, operation: 'postpone'}) }}">

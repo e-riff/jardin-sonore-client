@@ -153,6 +153,7 @@ project:
     appointment_prefix: "Rendez-vous :"
     new: Nouveau
     provisional: Structure à rattacher
+    postpone_on: "%delay% — %date%"
     one_day: +1 jour
     two_days: +2 jours
     one_week: +1 semaine

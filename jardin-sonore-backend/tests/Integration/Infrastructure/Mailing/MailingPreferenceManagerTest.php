@@ -12,6 +12,7 @@ use App\Infrastructure\Mailing\MailingPreferenceManager;
 use App\Kernel;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Clock\MockClock;
 
@@ -20,6 +21,35 @@ final class MailingPreferenceManagerTest extends KernelTestCase
     protected static function getKernelClass(): string
     {
         return Kernel::class;
+    }
+
+    /** @return iterable<string, array{?MailingCampaignType, bool}> */
+    public static function refusalScopes(): iterable
+    {
+        yield 'outreach keeps newsletter request' => [MailingCampaignType::OUTREACH, false];
+        yield 'newsletter consumes request' => [MailingCampaignType::NEWSLETTER, true];
+        yield 'global consumes request' => [null, true];
+    }
+
+    #[DataProvider('refusalScopes')]
+    public function testRefusalConsumesOnlyRelevantConfirmationRequests(?MailingCampaignType $scope, bool $consumed): void
+    {
+        self::bootKernel(['environment' => 'test']);
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
+        $entityManager->getConnection()->beginTransaction();
+        try {
+            $emailContactEntity = (new EmailContactEntity())->setEmailAddress('pending-' . bin2hex(random_bytes(6)) . '@example.test');
+            $request = new NewsletterSubscriptionRequestEntity($emailContactEntity, hash('sha256', random_bytes(32)), new DateTimeImmutable(), new DateTimeImmutable('+1 day'));
+            $entityManager->persist($emailContactEntity);
+            $entityManager->persist($request);
+            $entityManager->flush();
+            $manager = new MailingPreferenceManager($entityManager, self::getContainer()->get(EmailContactDoctrineRepository::class), new MockClock());
+            $manager->refuse($emailContactEntity->getUuid()->toRfc4122(), $scope);
+            $entityManager->refresh($request);
+            self::assertSame($consumed, $request->isConsumed());
+        } finally {
+            $entityManager->getConnection()->rollBack();
+        }
     }
 
     public function testNewsletterConfirmationPreservesOutreachRefusalAndAdmission(): void

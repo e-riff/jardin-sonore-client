@@ -12,6 +12,7 @@ use App\Kernel;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpKernel\KernelInterface;
 
 final class CommercialActionControllerTest extends WebTestCase
@@ -43,6 +44,13 @@ final class CommercialActionControllerTest extends WebTestCase
 
         $crawler = $client->request('GET', '/commercial/projects/' . $projectEntity->getId());
         self::assertResponseIsSuccessful();
+        $shortcutForms = $crawler->filterXPath('//form[@action="/commercial/actions/' . $actionEntity->getId() . '/postpone"][input[@name="dueOn"][@type="hidden"]]');
+        self::assertCount(3, $shortcutForms);
+        foreach ($shortcutForms as $shortcutFormNode) {
+            $shortcutForm = new Crawler($shortcutFormNode);
+            $submittedDate = new DateTimeImmutable($shortcutForm->filterXPath('.//input[@name="dueOn"]')->attr('value'));
+            self::assertStringContainsString($submittedDate->format('d/m/Y'), $shortcutForm->filterXPath('.//button')->text());
+        }
         $token = $crawler->filterXPath('//form[contains(@action, "/postpone")]/input[@name="_token"]')->attr('value');
         $client->request('POST', '/commercial/actions/' . $actionEntity->getId() . '/postpone', ['_token' => $token, 'dueOn' => '2026-10-19', 'returnTo' => 'index']);
         self::assertResponseRedirects('/commercial/projects');

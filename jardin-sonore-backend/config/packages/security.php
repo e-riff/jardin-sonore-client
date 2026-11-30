@@ -53,6 +53,7 @@ return App::config([
                 'lazy' => true,
                 'provider' => 'admin_user_provider',
                 'user_checker' => AdminUserChecker::class,
+                'user_checker_on_refresh' => true,
                 'form_login' => [
                     'login_path' => 'app_login',
                     'check_path' => 'app_login',

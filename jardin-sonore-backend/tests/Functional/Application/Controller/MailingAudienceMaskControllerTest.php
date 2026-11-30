@@ -7,18 +7,61 @@ namespace App\Tests\Functional\Application\Controller;
 use App\Application\Mailing\CreateMailingAudienceMask;
 use App\Application\Mailing\CreateMailingAudienceMaskInput;
 use App\Application\Mailing\GetMailingAudienceMask;
+use App\Application\Mailing\NewsletterAudienceResolution;
+use App\Application\Mailing\NewsletterAudienceResolverInterface;
 use App\Domain\Model\AddressBook\OrganizationType;
+use App\Domain\Model\Mailing\MailingAudienceMask;
 use App\Domain\Model\Mailing\MailingCampaign;
+use App\Domain\Model\Mailing\MailingCampaignType;
 use App\Domain\Model\Mailing\NewsletterAudienceFilter;
+use App\Domain\Repository\MailingAudienceMaskRepositoryInterface;
 use App\Domain\Repository\MailingCampaignRepositoryInterface;
 use App\Infrastructure\Doctrine\Entity\AdminUserEntity;
 use App\Kernel;
 use Doctrine\ORM\EntityManagerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpKernel\KernelInterface;
 
 final class MailingAudienceMaskControllerTest extends WebTestCase
 {
+    /** @return iterable<string, array{bool, MailingCampaignType}> */
+    public static function previewTypes(): iterable
+    {
+        yield 'reserved newsletter' => [true, MailingCampaignType::NEWSLETTER];
+        yield 'ordinary outreach' => [false, MailingCampaignType::OUTREACH];
+    }
+
+    #[DataProvider('previewTypes')]
+    public function testMaskPreviewUsesItsCampaignEligibility(bool $reserved, MailingCampaignType $expectedType): void
+    {
+        $client = self::createClient(['environment' => 'test']);
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
+        $entityManager->getConnection()->beginTransaction();
+        try {
+            $adminUserEntity = (new AdminUserEntity())->setEmail('preview-type-' . bin2hex(random_bytes(6)) . '@example.test')->setPassword('unused');
+            $entityManager->persist($adminUserEntity);
+            $entityManager->flush();
+            $client->loginUser($adminUserEntity);
+            $mailingAudienceMask = new MailingAudienceMask('Eligibility preview', new NewsletterAudienceFilter(departmentCodes: ['42']));
+            if ($reserved) {
+                $mailingAudienceMask->reserveForNewsletter();
+            }
+            self::getContainer()->get(MailingAudienceMaskRepositoryInterface::class)->save($mailingAudienceMask);
+            $resolver = $this->createMock(NewsletterAudienceResolverInterface::class);
+            $resolver->expects(self::once())->method('resolve')->with(
+                self::callback(static fn (NewsletterAudienceFilter $filter): bool => $filter->includesFreeSubscribers() === $reserved),
+                10,
+                $expectedType,
+            )->willReturn(new NewsletterAudienceResolution(0, []));
+            self::getContainer()->set(NewsletterAudienceResolverInterface::class, $resolver);
+            $client->request('GET', '/mailing/audience-masks/' . $mailingAudienceMask->getUuid()->toRfc4122() . '/edit');
+            self::assertResponseIsSuccessful();
+        } finally {
+            $entityManager->getConnection()->rollBack();
+        }
+    }
+
     public function testApplyingAMaskRequiresReviewBeforeChangingTheCampaign(): void
     {
         $client = self::createClient(['environment' => 'test']);

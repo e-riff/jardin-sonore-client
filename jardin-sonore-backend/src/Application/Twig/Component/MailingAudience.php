@@ -243,7 +243,7 @@ final class MailingAudience
             $this->audienceResolution = $this->newsletterAudienceResolver->resolve(
                 $this->buildAudienceFilter($formModel),
                 $this->extensionMode ? null : 10,
-                $this->maskMode ? null : $this->resolveMailingCampaign()->getCampaignType(),
+                $this->resolveAudienceCampaignType(),
             );
             $this->audienceDelta = $this->extensionMode ? $this->buildAudienceDelta($this->audienceResolution) : null;
         } catch (InvalidArgumentException) {
@@ -455,12 +455,25 @@ final class MailingAudience
         return $this->mailingCampaign = $mailingCampaign;
     }
 
+    private function resolveAudienceCampaignType(): MailingCampaignType
+    {
+        if (!$this->maskMode) {
+            return $this->resolveMailingCampaign()->getCampaignType();
+        }
+
+        $mailingAudienceMask = Uuid::isValid($this->maskUuid)
+            ? ($this->getMailingAudienceMask)(Uuid::fromString($this->maskUuid))
+            : null;
+
+        return $mailingAudienceMask?->isNewsletterMask() ? MailingCampaignType::NEWSLETTER : MailingCampaignType::OUTREACH;
+    }
+
     private function buildAudienceFilter(MailingAudienceFormModel $formModel): NewsletterAudienceFilter
     {
         $rawAudienceFilter = $formModel->toAudienceFilter();
 
         return new NewsletterAudienceFilter(
-            includeFreeSubscribers: !$this->maskMode && MailingCampaignType::NEWSLETTER === $this->resolveMailingCampaign()->getCampaignType() ? true : $rawAudienceFilter->includesFreeSubscribers(),
+            includeFreeSubscribers: MailingCampaignType::NEWSLETTER === $this->resolveAudienceCampaignType() ? true : $rawAudienceFilter->includesFreeSubscribers(),
             organizationTypes: $rawAudienceFilter->getOrganizationTypes(),
             organizationSectors: $rawAudienceFilter->getOrganizationSectors(),
             organizationUuids: $rawAudienceFilter->getOrganizationUuids(),
