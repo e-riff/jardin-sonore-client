@@ -39,6 +39,11 @@ cd "$BACKEND_DIR"
 
 composer validate --strict
 
+if ! "${SSH_COMMAND[@]}" "$REMOTE" 'crontab -l' | bash "$ROOT_DIR/scripts/check-email-worker-cron.sh" "$CPANEL_BACKEND_PATH"; then
+  printf '%s\n' 'Deployment stopped: configure dedicated async and emails cron workers with separate flock locks before deploying. See jardin-sonore-backend/docs/mailing.md.' >&2
+  exit 1
+fi
+
 "${SSH_COMMAND[@]}" "$REMOTE" "mkdir -p '$CPANEL_BACKEND_PATH'"
 
 rsync -az --delete \

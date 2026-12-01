@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace App\Tests\Integration\Infrastructure\Session;
 
 use App\Application\Command\DispatchSessionNotificationsCommand;
+use App\Application\Mailing\MailingDeliveryQueueInterface;
 use App\Application\Session\Message\SendSessionNotificationMessage;
 use App\Application\Session\MessageHandler\SendSessionNotificationHandler;
 use App\Application\Session\SessionNotificationMailSenderInterface;
 use App\Application\Session\SessionNotificationMailView;
 use App\Application\Session\SetSessionPublication;
+use App\Domain\Model\Mailing\NewsletterRecipient;
 use App\Domain\Model\Portal\UserStatus;
+use App\Domain\Model\ValueObject\EmailAddress;
 use App\Infrastructure\Doctrine\Entity\OrganizationEntity;
 use App\Infrastructure\Doctrine\Entity\SessionNotificationDeliveryEntity;
 use App\Infrastructure\Doctrine\Entity\SessionSummaryEntity;
@@ -19,6 +22,7 @@ use App\Infrastructure\Doctrine\Entity\UserOrganizationAccessEntity;
 use App\Infrastructure\Session\SessionNotificationDeliveryStore;
 use App\Infrastructure\Session\SessionNotificationRecipientReader;
 use App\Kernel;
+use DateTimeImmutable;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\ORM\EntityManagerInterface;
@@ -33,6 +37,7 @@ use Symfony\Component\HttpKernel\KernelInterface;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Messenger\Transport\InMemory\InMemoryTransport;
+use Symfony\Component\Uid\Uuid;
 
 final class SessionNotificationDeliveryTest extends KernelTestCase
 {
@@ -121,7 +126,7 @@ final class SessionNotificationDeliveryTest extends KernelTestCase
 
     public function testPublicationQueueingSendingAndRepublishingSendOnlyOnce(): void
     {
-        $transport = self::getContainer()->get('messenger.transport.async');
+        $transport = self::getContainer()->get('messenger.transport.emails');
         self::assertInstanceOf(InMemoryTransport::class, $transport);
         $transport->reset();
         $commandTester = new CommandTester(new DispatchSessionNotificationsCommand($this->store, self::getContainer()->get(MessageBusInterface::class), $this->sender));
@@ -149,6 +154,31 @@ final class SessionNotificationDeliveryTest extends KernelTestCase
         $this->handle();
         $this->handle();
         self::assertCount(1, $this->sent);
+    }
+
+    public function testNotificationsAreQueuedWhenTheCampaignWindowIsFull(): void
+    {
+        $queue = self::getContainer()->get(MailingDeliveryQueueInterface::class);
+        $windowLimit = max(1, (int) self::getContainer()->getParameter('app.mailing.window_limit'));
+        self::assertLessThanOrEqual(1000, $windowLimit, 'Keep test fixtures bounded.');
+        $campaignUuid = Uuid::v7()->toRfc4122();
+        $recipients = [];
+        for ($index = 0; $index < $windowLimit; ++$index) {
+            $recipients[] = new NewsletterRecipient(new EmailAddress('quota-' . bin2hex(random_bytes(5)) . '@example.test'), 'quota-token');
+        }
+        $queue->seedCampaignRecipients($campaignUuid, $recipients);
+        $queue->claimPendingRecipients($campaignUuid, $windowLimit);
+        $since = new DateTimeImmutable('-60 minutes');
+        $usedBeforeNotification = $queue->countRecentlyDispatched($since);
+        self::assertGreaterThanOrEqual($windowLimit, $usedBeforeNotification);
+        $transport = self::getContainer()->get('messenger.transport.emails');
+        self::assertInstanceOf(InMemoryTransport::class, $transport);
+        $transport->reset();
+        $commandTester = new CommandTester(new DispatchSessionNotificationsCommand($this->store, self::getContainer()->get(MessageBusInterface::class), $this->sender));
+        self::assertSame(0, $commandTester->execute([]));
+        $messages = array_filter($transport->getSent(), fn (Envelope $envelope): bool => $envelope->getMessage() instanceof SendSessionNotificationMessage && $envelope->getMessage()->deliveryId === $this->deliveryId);
+        self::assertCount(1, $messages);
+        self::assertSame($usedBeforeNotification, $queue->countRecentlyDispatched($since));
     }
 
     public function testQueueFailureLeavesPendingDeliveryAvailable(): void

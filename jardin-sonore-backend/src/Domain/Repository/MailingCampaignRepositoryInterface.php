@@ -15,6 +15,9 @@ interface MailingCampaignRepositoryInterface
 
     public function findFreshByUuid(Uuid $uuid): ?MailingCampaign;
 
+    /** Lock the campaign until the current delivery transaction completes. */
+    public function findForDeliveryDispatch(Uuid $uuid): ?MailingCampaign;
+
     public function findByUuid(Uuid $uuid): ?MailingCampaign;
 
     /**

@@ -73,7 +73,7 @@ php bin/console app:sessions:dispatch-notifications --dry-run --recover-after=30
 
 Les deux crons cPanel communiqués par l'utilisateur s'exécutent chaque minute :
 
-- `messenger:consume async --env=prod --time-limit=240 --memory-limit=256M`, protégé par `/tmp/jardin-sonore-messenger.lock`, traite les messages. Le verrou empêche le chevauchement des lancements pendant les quatre minutes de consommation.
+- `messenger:consume async --env=prod --time-limit=240 --memory-limit=256M`, protégé par `/tmp/jardin-sonore-messenger.lock`, traite les PDF et les messages historiques de la file `async`. Le verrou empêche le chevauchement des lancements pendant les quatre minutes de consommation.
 - `app:mailing:dispatch-pending-campaigns --env=prod --no-debug`, protégé par `/tmp/jardin-sonore-mailing-dispatch.lock`, programme les campagnes.
 
 Le troisième cron de distribution installé pour les notifications utilise avec le même répertoire et binaire PHP :
@@ -82,19 +82,19 @@ Le troisième cron de distribution installé pour les notifications utilise avec
 * * * * * flock -n /tmp/jardin-sonore-session-notifications-dispatch.lock sh -lc 'cd /home/riem3079/repositories/jardin-sonore-backend && /opt/alt/php85/usr/bin/php bin/console app:sessions:dispatch-notifications --env=prod --no-debug --recover-after=30' >> /home/riem3079/logs/jardin-sonore-session-notifications-dispatch.log 2>&1
 ```
 
-Les crons ont été ajoutés par l’utilisateur ; Codex a vérifié leur présence sans modifier la crontab. Les trois crons utilisent un seul worker `async` : les deux distributeurs mettent les messages en file, le worker les traite avec les PDF et les autres messages existants. Aucun Supervisor n'est nécessaire. Une file ou un worker distinct pourra être envisagé si le volume des campagnes retarde les notifications ; cette charge n'a pas été mesurée.
+Les crons ont été ajoutés par l’utilisateur ; Codex a vérifié leur présence sans modifier la crontab. Cette configuration historique utilisait un worker partagé `async`. Le code sépare maintenant les e-mails dans le transport `emails` et les PDF dans `async` : un second consommateur e-mails avec un verrou flock distinct est requis à la livraison. Aucun Supervisor n’est nécessaire. Le déploiement vérifie ce prérequis avant copie ; voir la [procédure de bascule et de reprise](docs/mailing.md#transports-séparés-et-premières-adoptions-symfony-82).
 
 `--recover-after` vaut 15 minutes par défaut. Choisir une valeur supérieure à l'intervalle entre deux démarrages du worker et à son éventuel retard de traitement. Exemple : pour un worker lancé toutes les 5 minutes, 30 minutes laissent une marge. Les livraisons `pending` sont immédiatement distribuables ; les `queued` anciennes sont redistribuées pour récupérer un arrêt ou un message perdu. Si le lot comporte plus de 100 destinataires, les passages suivants continuent la distribution.
 
 Un verrou de ligne protège chaque distribution et chaque traitement, y compris pendant l'appel SMTP. Les messages dupliqués pour une livraison `sent` ou `skipped` ne renvoient pas le mail. Juste avant l'envoi, le traitement relit l'adresse du compte, son statut, sa préférence et ses accès actifs aux structures partagées ayant déclenché la livraison ; le mail ne contient que les noms de structures auxquelles ce compte a accès. Une séance dépubliée ou un compte devenu inéligible conduit à `skipped`.
 
-En cas d'échec, la livraison passe en `failed` avec son compteur de tentatives et sa dernière erreur. L'exception est propagée : Messenger utilise sa stratégie de reprise existante, puis le transport `failed` si les reprises sont épuisées. Le cron de distribution ne recycle pas les échecs SMTP : consulter `messenger:failed:show`, corriger la cause puis utiliser `messenger:failed:retry` pour les messages concernés. Les notifications ne modifient pas le fonctionnement des newsletters ou de la génération PDF qui utilisent aussi `async`.
+En cas d'échec, la livraison passe en `failed` avec son compteur de tentatives et sa dernière erreur. L'exception est propagée : Messenger utilise sa stratégie de reprise existante, puis le transport `failed` si les reprises sont épuisées. Le cron de distribution ne recycle pas les échecs SMTP : consulter `messenger:failed:show`, corriger la cause puis utiliser `messenger:failed:retry` pour les messages concernés. Les notifications et les campagnes utilisent `emails`, la génération PDF conserve `async`. Les notifications restent hors quota de campagne ; seule une pause du transport liée aux erreurs SMTP peut les retarder.
 
 SMTP ne permet pas de garantir une livraison exactement une fois : si le serveur accepte le mail et que le processus s'arrête avant l'enregistrement de `sent`, une reprise peut exceptionnellement le renvoyer. Les verrous et états terminaux évitent les doublons dus aux exécutions concurrentes ordinaires.
 
 ## Distribution locale et préférence newsletter
 
-Le service Compose `session-notification-dispatcher` lance `app:sessions:dispatch-notifications --recover-after=30`, `app:commercial:dispatch-contact-requests`, `app:commercial:create-invoice-reminders` et `app:commercial:dispatch-digest` toutes les 60 secondes. Les notifications de séances passent par le worker Messenger existant ; les demandes de contact et le récapitulatif personnel sont envoyés directement vers Mailpit en local. Suivre les passages avec `docker compose logs --tail=30 session-notification-dispatcher`. La boucle continue au passage suivant si une distribution échoue. Aucun port HTTP supplémentaire n’est ouvert.
+Le service Compose `session-notification-dispatcher` lance `app:sessions:dispatch-notifications --recover-after=30`, `app:commercial:dispatch-contact-requests`, `app:commercial:create-invoice-reminders` et `app:commercial:dispatch-digest` toutes les 60 secondes. Les notifications de séances passent par le worker Messenger dédié `messenger-email-worker` ; les demandes de contact et le récapitulatif personnel sont envoyés directement vers Mailpit en local. Suivre les passages avec `docker compose logs --tail=30 session-notification-dispatcher`. La boucle continue au passage suivant si une distribution échoue. Aucun port HTTP supplémentaire n’est ouvert.
 
 ## Demandes de contact du site
 

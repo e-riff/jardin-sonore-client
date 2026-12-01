@@ -12,6 +12,7 @@ use App\Infrastructure\Doctrine\Mapper\MailingCampaignMapper;
 use DateTimeImmutable;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\ArrayParameterType;
+use Doctrine\DBAL\LockMode;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Bridge\Doctrine\Types\UuidType;
 use Symfony\Component\Uid\Uuid;
@@ -48,6 +49,17 @@ final class MailingCampaignDoctrineRepository extends ServiceEntityRepository im
             return null;
         }
         $this->getEntityManager()->refresh($entity);
+
+        return $this->mailingCampaignMapper->toDomain($entity);
+    }
+
+    public function findForDeliveryDispatch(Uuid $uuid): ?MailingCampaign
+    {
+        $entity = $this->findOneBy(['uuid' => $uuid]);
+        if (!$entity instanceof MailingCampaignEntity) {
+            return null;
+        }
+        $this->getEntityManager()->refresh($entity, LockMode::PESSIMISTIC_WRITE);
 
         return $this->mailingCampaignMapper->toDomain($entity);
     }

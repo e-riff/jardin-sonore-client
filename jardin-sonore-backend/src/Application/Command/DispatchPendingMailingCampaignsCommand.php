@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Application\Command;
 
+use App\Application\Mailing\MailingCampaignDeliveryTransactionInterface;
 use App\Application\Mailing\MailingDeliveryQueueInterface;
 use App\Application\Mailing\MailingExecutionLockInterface;
 use App\Application\Mailing\Message\SendMailingCampaignRecipientMessage;
+use App\Domain\Model\Mailing\MailingCampaign;
 use App\Domain\Model\Mailing\MailingCampaignStatus;
 use App\Domain\Repository\MailingCampaignRepositoryInterface;
 use DateInterval;
@@ -17,6 +19,7 @@ use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\Messenger\BatchDispatcher;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Uid\Uuid;
 
@@ -39,6 +42,7 @@ final readonly class DispatchPendingMailingCampaignsCommand
         private int $mailingDispatchBatchSize,
         private LoggerInterface $mailingDeliveryLogger,
         private MailingExecutionLockInterface $mailingExecutionLock,
+        private MailingCampaignDeliveryTransactionInterface $mailingCampaignDeliveryTransaction,
     ) {
     }
 
@@ -75,7 +79,7 @@ final readonly class DispatchPendingMailingCampaignsCommand
                 break;
             }
 
-            $mailingCampaign = $this->mailingCampaignRepository->findByUuid(Uuid::fromString($campaignUuid));
+            $mailingCampaign = $this->mailingCampaignRepository->findFreshByUuid(Uuid::fromString($campaignUuid));
 
             if (null === $mailingCampaign) {
                 continue;
@@ -89,15 +93,7 @@ final readonly class DispatchPendingMailingCampaignsCommand
                 continue;
             }
 
-            if (MailingCampaignStatus::DELIVERY_SENDING !== $mailingCampaign->getStatus()
-                && !$this->mailingCampaignRepository->transitionDeliveryStatus($mailingCampaign->getUuid(), [MailingCampaignStatus::DELIVERY_QUEUED, MailingCampaignStatus::DELIVERY_FAILED], MailingCampaignStatus::DELIVERY_SENDING)) {
-                continue;
-            }
-
-            $claimedRecipients = $this->mailingDeliveryQueue->claimPendingRecipients(
-                $campaignUuid,
-                min($dispatchBatchSize, $remainingCapacity),
-            );
+            $claimedRecipients = $this->dispatchWave($mailingCampaign, min($dispatchBatchSize, $remainingCapacity));
             if ([] === $claimedRecipients) {
                 continue;
             }
@@ -115,21 +111,8 @@ final readonly class DispatchPendingMailingCampaignsCommand
                 ),
             ]);
 
-            foreach ($claimedRecipients as $claimedRecipient) {
-                $this->messageBus->dispatch(new SendMailingCampaignRecipientMessage(
-                    deliveryRecipientId: (int) $claimedRecipient['id'],
-                    campaignUuid: $claimedRecipient['campaign_uuid'],
-                    recipientEmail: $claimedRecipient['email_address'],
-                    unsubscribeToken: $claimedRecipient['unsubscribe_token'],
-                    displayName: $claimedRecipient['display_name'],
-                ));
-                ++$dispatchedCount;
-                --$remainingCapacity;
-
-                if (0 >= $remainingCapacity) {
-                    break;
-                }
-            }
+            $dispatchedCount += count($claimedRecipients);
+            $remainingCapacity -= count($claimedRecipients);
         }
 
         $this->mailingDeliveryLogger->info('Newsletter dispatch command completed.', [
@@ -141,5 +124,41 @@ final readonly class DispatchPendingMailingCampaignsCommand
         $io->success("{$dispatchedCount} newsletter recipient(s) dispatched to Messenger.");
 
         return Command::SUCCESS;
+    }
+
+    /** @return list<array{id:int, campaign_uuid:string, email_address:string, unsubscribe_token:string, display_name:?string}> */
+    private function dispatchWave(MailingCampaign $mailingCampaign, int $limit): array
+    {
+        return $this->mailingCampaignDeliveryTransaction->run(function () use ($mailingCampaign, $limit): array {
+            $mailingCampaign = $this->mailingCampaignRepository->findForDeliveryDispatch($mailingCampaign->getUuid());
+            if (null === $mailingCampaign || !in_array($mailingCampaign->getStatus(), [
+                MailingCampaignStatus::DELIVERY_QUEUED,
+                MailingCampaignStatus::DELIVERY_SENDING,
+                MailingCampaignStatus::DELIVERY_FAILED,
+            ], true)) {
+                return [];
+            }
+
+            if (MailingCampaignStatus::DELIVERY_SENDING !== $mailingCampaign->getStatus()
+                && !$this->mailingCampaignRepository->transitionDeliveryStatus($mailingCampaign->getUuid(), [MailingCampaignStatus::DELIVERY_QUEUED, MailingCampaignStatus::DELIVERY_FAILED], MailingCampaignStatus::DELIVERY_SENDING)) {
+                return [];
+            }
+
+            $claimedRecipients = $this->mailingDeliveryQueue->claimPendingRecipients($mailingCampaign->getUuid()->toRfc4122(), $limit);
+            if ([] === $claimedRecipients) {
+                return [];
+            }
+
+            $messages = array_map(static fn (array $claimedRecipient): SendMailingCampaignRecipientMessage => new SendMailingCampaignRecipientMessage(
+                deliveryRecipientId: (int) $claimedRecipient['id'],
+                campaignUuid: $claimedRecipient['campaign_uuid'],
+                recipientEmail: $claimedRecipient['email_address'],
+                unsubscribeToken: $claimedRecipient['unsubscribe_token'],
+                displayName: $claimedRecipient['display_name'],
+            ), $claimedRecipients);
+            (new BatchDispatcher($this->messageBus))->dispatch($messages);
+
+            return $claimedRecipients;
+        });
     }
 }

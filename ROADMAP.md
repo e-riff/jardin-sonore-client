@@ -1,5 +1,15 @@
 # Roadmap Jardin Sonore
 
+## Premières adoptions 8.2 — formulaire DTO et e-mails séparés
+
+Lot validé sur `feat/symfony82-forms-email-transport`. **Livraison autorisée le 1er décembre, en préparation sous `deploy-dto-email-transport-20261201-01`.** Validation finale : **865 tests PHP / 4 594 assertions sans échec** (2 dépréciations, 16 notices), **13 tests Node** du garde-fou de livraison ; PHPStan, style, conteneur, 170 templates Twig, Compose, syntaxe shell et cache prod valides ; 86 assets compilés. [Cadrage](docs/superpowers/specs/2026-11-30-symfony82-forms-messenger-design.md) et [plan/bilan](docs/superpowers/plans/2026-11-30-symfony82-forms-messenger.md).
+
+Le champ de délai de démarchage est décrit par attributs sur le DTO ; le petit FormType conserve le bouton, les noms HTML, le caractère obligatoire du champ et la validation. Les messages métier d'envoi passent par `emails`, les PDF restent sur `async`, avec deux workers distincts. Les notifications restent **hors quota de campagne** ; les quotas et tailles de vague sont inchangés. Seule une pause sur erreur SMTP peut retarder les notifications partageant la file e-mails.
+
+Chaque vague est désormais revendiquée et insérée en lot dans une transaction Doctrine commune, avec campagne relue sous verrou. Les échecs de préparation ou d'écriture annulent la vague sans abandonner de destinataire en traitement ; les vagues déjà réussies sont conservées. SMTP reste dans le handler métier. Les tests avec Doctrine réel mesurent **une insertion pour trois destinataires**, sans gain attendu pour les vagues d'un seul destinataire.
+
+Avant toute livraison : ajouter le cron `emails` du même checkout avec un verrou distinct, conserver `async` pour les PDF et anciens messages, puis vérifier les deux processus. Le déploiement bloque avant copie si cette configuration manque. Aucun cron de production modifié, aucun nouveau service local lancé, aucun SMTP réel et aucune migration exécutée pour ce lot. La [procédure](jardin-sonore-backend/docs/mailing.md#transports-séparés-et-premières-adoptions-symfony-82) distingue reprise immédiate et `--redispatch` et prévoit le comptage SQL réel des messages réservés/différés avant retour arrière.
+
 ## Symfony 8.2 — montée demandée et adoption progressive
 
 Montée locale réalisée le 30 novembre 2026 sur `chore/symfony-8-2` : Symfony **8.2.0**, Symfony UX **3.8.0**, LiveComponent **3.8.1** et Flex **2.12.0**. Validation : 830 tests / 4 318 assertions sans échec, mêmes 2 dépréciations et 16 notices que la référence 8.1 ; PHPStan, style, Composer, prérequis PHP, conteneur, 170 templates Twig et cache prod valides ; 86 assets compilés, front et connexion backend HTTP 200, audit Composer sans avis de sécurité. Aucune adaptation du code métier ni migration nécessaire. Revue indépendante sans régression identifiée. **Déployé le 30 novembre sous `deploy-symfony82-20261130-01` (`913054d8`)** : Symfony 8.2.0 confirmé en production, prérequis valides, cache et 86 assets reconstruits, signal de renouvellement des workers envoyé, site et connexion backend HTTP 200. Aucune migration exécutée.

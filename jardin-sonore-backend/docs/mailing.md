@@ -276,7 +276,7 @@ Exemples :
 
 ```bash
 php bin/console app:mailing:dispatch-pending-campaigns
-php bin/console messenger:consume async
+php bin/console messenger:consume emails
 ```
 
 Avant un changement de flux mailing :
@@ -597,3 +597,50 @@ Les descriptions du catalogue et de ses copies dans les campagnes acceptent 420 
 L’historique affiché provient des utilisations enregistrées, retrouvées par UUID binaire. Aucun rapprochement approximatif ou date déduite n’est ajouté. Le catalogue affiche la date de création et trie par défaut les créations les plus récentes en premier. Les copies de campagne restent indépendantes des modifications du catalogue.
 
 Les images des recommandations et des blocs avec image latérale utilisent un alignement vertical au milieu de leur cellule, par attribut HTML et style inline, pour les logiciels de messagerie. Les blocs latéraux conservent leur empilement sur mobile.
+
+
+## Transports séparés et premières adoptions Symfony 8.2
+
+Les destinataires de campagne, les tests de campagne et les notifications de séance sont routés vers `emails`. Les générations de PDF restent sur `async`. Le transport `emails` utilise la même connexion Doctrine `default` et la table Messenger existante, avec `queue_name=emails` et `auto_setup=0`. Une nouvelle table ou migration n'est pas nécessaire.
+
+### Quotas, attente et erreurs
+
+- Les notifications restent **hors quota de campagne**. `MAILING_WINDOW_LIMIT`, `MAILING_WINDOW_MINUTES` et `MAILING_DISPATCH_BATCH_SIZE` ne s'appliquent qu'au distributeur des campagnes. Une fenêtre pleine ne bloque pas leur mise en file et elles ne consomment pas cette fenêtre.
+- Aucun rate limiter global n'est appliqué au transport `emails`. Les délais de retry concernent uniquement les messages qui échouent : 3 retries, délai initial 1 seconde, multiplicateur 2 et jitter 10 %, comme les paramètres Symfony précédents.
+- Après 5 échecs consécutifs, chaque worker e-mails suspend ses lectures pendant 1 seconde, puis jusqu'à 60 secondes par doublement ; un succès remet le compteur à zéro. Cette pause peut aussi retarder les notifications en cas de panne du service SMTP partagé. Elle ne bloque pas le worker PDF.
+- `failed` reste le transport d'échec commun. Il se consulte et se relance manuellement ; aucun worker normal ne doit consommer `failed` ou utiliser `--all`.
+- Les confirmations d'inscription, invitations et autres e-mails actuellement synchrones le restent. `mailer.message_bus=false` évite une deuxième mise en file après le handler métier : celui-ci enregistre le succès seulement après le retour SMTP. Une acceptation SMTP suivie d'un échec d'enregistrement reste une incertitude métier, pas une promesse de livraison exactement une fois.
+
+### Lots et transactions
+
+Une vague d'une campagne est revendiquée puis insérée dans Messenger dans une transaction commune via `BatchDispatcher`. Un échec de préparation, d'insertion ou après écriture du lot annule la vague : les destinataires redeviennent disponibles et les messages ne restent pas en file. Une vague validée précédemment reste conservée. Les journaux et compteurs de distribution ne sont mis à jour qu'après le succès de cette opération.
+
+L'atomicité dépend de la connexion Doctrine commune entre le transport e-mails et la file métier. Réexaminer ce contrat avant tout changement de connexion ou de broker. Les limites existantes ne sont pas augmentées : avec une vague d'un destinataire, aucun gain SQL n'est attendu ; un lot de trois destinataires est vérifié avec une seule insertion Messenger dans les tests sur Doctrine réel.
+
+### Workers locaux
+
+Compose déclare `messenger-worker` pour `async` et `messenger-email-worker` pour `emails`. Le nouveau service n'est pas lancé automatiquement par les vérifications du lot. À la bascule locale, recréer ces services pour charger les commandes séparées ; un ancien conteneur démarré avec `--all` ne doit pas rester consommateur normal.
+
+### Bascule en production
+
+Inspection du 30 novembre : la production possède un cron `messenger:consume async`, protégé par `/tmp/jardin-sonore-messenger.lock`, avec une durée de 240 secondes. Un cron distinct est nécessaire pour `emails` ; les transports partagent les classes métier existantes et les anciens messages de la file `async` peuvent donc finir normalement sur le worker historique.
+
+Avant livraison, sauvegarder la crontab puis ajouter le consommateur dédié ci-dessous en conservant le consommateur `async` et les autres tâches. Coordonner l'ajout avec le déploiement : le code ancien ne connaît pas encore le transport `emails` et cette commande peut échouer jusqu'au chargement de la nouvelle configuration. Ne pas laisser ce court état transitoire sans terminer ou annuler la livraison.
+
+```cron
+* * * * * flock -n /tmp/jardin-sonore-email-messenger.lock sh -lc 'cd /home/riem3079/repositories/jardin-sonore-backend && /opt/alt/php85/usr/bin/php bin/console messenger:consume emails --env=prod --time-limit=240 --memory-limit=256M' >> /home/riem3079/logs/jardin-sonore-email-messenger.log 2>&1
+```
+
+Le déploiement backend contrôle maintenant la présence de consommateurs `async` et `emails` avec des verrous distincts **avant toute copie des fichiers**. Il refuse un consommateur `--all` ou une crontab ne contenant que l'ancien worker. Ce contrôle est un prérequis de configuration, pas une preuve que le cron s'exécute : après livraison, vérifier aussi le démarrage réel du worker et ses logs.
+
+Après installation : vérifier `debug:messenger`, `messenger:stats async emails failed`, le démarrage des deux consommateurs et l'absence de boucle d'erreur. Le script de déploiement envoie le signal de renouvellement aux workers après reconstruction du cache. Les messages déjà présents dans `async` et `failed` ne doivent être ni supprimés ni réécrits en masse. Une reprise `messenger:failed:retry <id> --force` traite le message immédiatement en conservant son origine, y compris `async` pour les anciens messages. L’option `--redispatch` le remet au contraire sur son routage actuel : un ancien e-mail provenant de `async` rejoint donc `emails`. Les deux modes sont couverts par des tests utilisant la vraie commande Symfony ; choisir explicitement le mode et inspecter les identifiants concernés avant une reprise réelle.
+
+Pour un retour arrière, arrêter la production de nouveaux messages, laisser finir les traitements en cours et conserver la définition/consommation de `emails` jusqu'à épuisement réel de sa file. `messenger:stats` ne suffit pas : les messages réservés et les retries différés peuvent être absents du compteur affiché. Vérifier sans lire les corps :
+
+```sql
+SELECT COUNT(*) AS remaining_email_messages
+FROM messenger_messages
+WHERE queue_name = 'emails';
+```
+
+Attendre zéro après arrêt des producteurs et fin des traitements en cours. Ne pas rétablir brutalement un code ignorant `emails` alors qu'elle contient encore des messages ; préparer la compatibilité des transports ou vider la file par consommation normale avant ce retour. Aucun transfert SQL automatique entre files n'est prévu.
