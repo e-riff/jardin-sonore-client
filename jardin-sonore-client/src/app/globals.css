@@ -152,3 +152,9 @@
   from { transform: translateY(16px); }
   to { transform: translateY(0); }
 }
+
+body:has([data-article-preview]) > div { min-height:0; }
+body:has([data-article-preview]) header,
+body:has([data-article-preview]) footer { display:none; }
+body:has([data-article-preview]) blockquote footer { display:block; }
+[data-article-preview] > article { padding-top:2.5rem; }

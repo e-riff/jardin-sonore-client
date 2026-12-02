@@ -1,0 +1,65 @@
+articles: Articles
+new: Nouvel article
+edit: Modifier
+title: Titre
+summary: Résumé
+coverImage: Image de couverture
+coverAlt: Description de l’image de couverture
+seoTitle: Titre pour les moteurs de recherche
+seoDescription: Description pour les moteurs de recherche
+blocks: Contenu
+sources: Sources et liens
+source_label: Référence
+source_url: Lien (facultatif)
+text: Texte
+image: Image
+alt: Description de l’image
+attribution: Auteur ou source de la citation
+kind:
+    label: Type de bloc
+    text: Paragraphe
+    heading: Intertitre
+    quote: Citation
+    image: Image
+    split: Texte et image
+    list: Liste (une ligne par élément)
+add: Ajouter
+remove: Retirer
+up: Monter
+down: Descendre
+cancel: Annuler
+save: Enregistrer
+publish: Publier
+withdraw: Dépublier
+delete: Supprimer
+draft: Brouillon
+published: Publié
+confirm: Confirmer
+untitled: Sans titre
+bold: Gras
+italic: Italique
+link: Lien
+search: Rechercher un article
+state: État
+all: Tous les états
+updated: Dernière modification
+actions: Actions
+open: Ouvrir la fiche
+empty: Aucun article trouvé.
+sort_label: Trier les articles
+article.publication.incomplete: Pour publier, renseignez le titre, le résumé et au moins un bloc de texte.
+article.publication.invalid_slug: L’adresse de publication est invalide.
+preview: Prévisualiser sur le site
+edit_article: Modifier l’article
+move: Déplacer le bloc (glisser ou utiliser les flèches du clavier)
+insert: Insérer un bloc ici
+add_block: Ajouter un bloc
+add_source: Ajouter une référence
+cover: Image de couverture
+seo: Référencement
+image_help: "JPEG, PNG ou WebP · 5 Mo maximum."
+upload_error: "L’image n’a pas pu être envoyée. Vérifiez son format et sa taille."
+upload_pending: "Envoi de l’image…"
+seoTitle_help: "Facultatif, sinon le titre de l’article sera utilisé. Repère de rédaction : environ 50 à 60 caractères. Compteur :"
+seoDescription_help: "Facultatif, sinon le résumé sera utilisé. Repère de rédaction : environ 140 à 160 caractères. L’affichage dépend de la recherche et de l’appareil. Compteur :"
+withdraw_help: "L’article restera dans le backoffice et ne sera plus accessible sur le site. Confirmer la dépublication ?"

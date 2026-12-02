@@ -1,4 +1,5 @@
 const fr = {
+    articles: {previewPending: "Ouvrez l’aperçu depuis l’éditeur d’article.", title: "Articles", empty: "Le premier article paraîtra bientôt.", previous: "Page précédente", next: "Page suivante", sources: "Sources et liens"},
     brand: {
         name: "Jardin Sonore",
     },
@@ -79,6 +80,7 @@ const fr = {
         discoverLinks: [
             {label: "Éveil musical en crèche", href: "/eveil-musical-creche"},
             {label: "Amis et partenaires", href: "/amis-et-partenaires"},
+            {label: "Articles", href: "/articles"},
         ],
         navigation: [
             {label: "Intervenant", href: "#intervenant-musical"},
@@ -641,6 +643,7 @@ const fr = {
             {label: "Formats", href: "#formats"},
             {label: "Éveil musical en crèche", href: "/eveil-musical-creche"},
             {label: "Amis et partenaires", href: "/amis-et-partenaires"},
+            {label: "Articles", href: "/articles"},
             {label: "Approche", href: "#approche"},
             {label: "En séance", href: "#en-seance"},
             {label: "Contact", href: "#contact"},

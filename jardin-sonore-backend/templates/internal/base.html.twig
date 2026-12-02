@@ -62,6 +62,10 @@
             ],
         },
         {
+            key: 'articles', route: 'editorial_article_index', icon: 'note',
+            label: 'articles'|trans({}, 'article'), active: currentRoute starts with 'editorial_article_', links: [],
+        },
+        {
             key: 'newsletters',
             route: 'mailing_index',
             icon: '✉',
@@ -199,7 +203,11 @@
 
                 <nav class="internal-primary-nav" aria-label="{{ 'internal.base.navigation_aria'|trans({}, 'internal') }}">
                     {% for group in navGroups %}
-                        {% if group.key != 'directory' %}
+                        {% if group.key == 'articles' %}
+                            <a class="internal-primary-nav__link{{ group.active ? ' is-active' : '' }}" data-nav-group-key="articles" href="{{ path(group.route) }}" {% if group.active %}aria-current="page"{% endif %}>
+                                {% include 'commercial/project/_icon.html.twig' with {name: group.icon, class: 'internal-primary-nav__icon'} only %}{{ group.label }}
+                            </a>
+                        {% elseif group.key != 'directory' %}
                             <button
                                 type="button"
                                 class="internal-primary-nav__link{{ group.active ? ' is-active' : '' }}"
@@ -245,7 +253,7 @@
                 ></button>
             </div>
 
-            <nav class="internal-subnav{{ currentRoute starts with 'internal_directory_' ? ' is-directory-hidden' : '' }}" aria-label="{{ 'internal.base.navigation_aria'|trans({}, 'internal') }}">
+            <nav class="internal-subnav{{ (currentRoute starts with 'internal_directory_' or currentRoute starts with 'editorial_article_') ? ' is-directory-hidden' : '' }}" aria-label="{{ 'internal.base.navigation_aria'|trans({}, 'internal') }}">
                 <div class="internal-subnav__inner">
                     {% for group in navGroups %}
                         <div class="internal-subnav__group{{ group.active ? ' is-active' : '' }}" data-nav-group-key="{{ group.key }}">
@@ -285,6 +293,11 @@
                 </div>
 
                 {% for group in navGroups %}
+                    {% if group.key == 'articles' %}
+                        <a class="internal-mobile-nav__link{{ group.active ? ' is-active' : '' }}" href="{{ path(group.route) }}" {% if group.active %}aria-current="page"{% endif %}>
+                            {% include 'commercial/project/_icon.html.twig' with {name: group.icon, class: 'internal-mobile-nav__icon'} only %}{{ group.label }}
+                        </a>
+                    {% else %}
                     {% set isGroupOpen = group.active %}
                     {% set groupPanelId = 'internal-mobile-nav-group-' ~ group.key %}
 
@@ -321,6 +334,7 @@
                             {% endfor %}
                         </div>
                     </section>
+                    {% endif %}
                 {% endfor %}
 
                 <div class="internal-mobile-nav-panel__footer">

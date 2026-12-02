@@ -14,7 +14,7 @@ final class InternalNavigationTemplateTest extends TestCase
 
         self::assertIsString($template);
         self::assertStringContainsString('<nav class="internal-subnav{{', $template);
-        self::assertStringContainsString("currentRoute starts with 'internal_directory_' ? ' is-directory-hidden'", $template);
+        self::assertStringContainsString("currentRoute starts with 'internal_directory_' or currentRoute starts with 'editorial_article_'", $template);
         self::assertStringNotContainsString('{% if activeNavGroup %}', $template);
     }
 }

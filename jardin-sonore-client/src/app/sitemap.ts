@@ -2,10 +2,25 @@ import type {MetadataRoute} from "next";
 import {getSiteUrl} from "@/lib/site-url";
 import {showLegalPage} from "@/lib/legal-publication";
 
+import {readArticles} from "@/lib/articles";
+
+export const dynamic = "force-dynamic";
 const siteUrl = getSiteUrl();
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+    const articles: MetadataRoute.Sitemap = [];
+    let page = 1;
+    let pages: number;
+    do {
+        const result = await readArticles(page++);
+        pages = result.pages;
+        for (const article of result.items) {
+            articles.push({url: `${siteUrl}/articles/${article.slug}`, lastModified: article.updatedAt});
+        }
+    } while (page <= pages);
     return [
+        {url: `${siteUrl}/articles`},
+        ...articles,
         {
             url: siteUrl,
             changeFrequency: "monthly",

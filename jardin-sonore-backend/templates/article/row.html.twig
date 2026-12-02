@@ -1,0 +1,20 @@
+{% trans_default_domain 'article' %}
+<section class="article-editor__row mailing-intro-block" data-row>
+    {% if entry.kind is defined %}<div class="article-insert-line"><button type="button" class="article-plus" data-action="article-editor#add" title="{{ 'insert'|trans }}" aria-label="{{ 'insert'|trans }}">+</button></div>{% endif %}
+    <div class="article-editor__tools">
+        {% if entry.kind is defined %}{{ form_row(entry.kind,{attr:{'data-action':'change->article-editor#changeKind'}}) }}{% endif %}
+        <div class="article-editor__order">
+            <button type="button" class="internal-icon-button article-grip" title="{{ 'move'|trans }}" aria-label="{{ 'move'|trans }}" data-action="pointerdown->article-editor#grab pointermove->article-editor#drag pointerup->article-editor#release pointercancel->article-editor#release keydown.up->article-editor#up keydown.down->article-editor#down">⠿</button>
+            <button type="button" class="internal-icon-button" aria-label="{{ 'remove'|trans }}" title="{{ 'remove'|trans }}" data-action="article-editor#remove">×</button>
+        </div>
+    </div>
+    {% if entry.text is defined %}
+        <div data-for="text quote split list heading">
+            <div data-controller="article-rich" data-mailing-intro-block-row data-article-rich-link-prompt-value="{{ 'mailing.form.intro_link_prompt'|trans({}, 'mailing') }}" data-article-rich-link-invalid-value="{{ 'mailing.form.intro_link_invalid'|trans({}, 'mailing') }}">
+                {% include 'mailing/_rich_block_editor.html.twig' with {textField:entry.text,locked:false,editorController:'article-rich'} only %}
+            </div>
+        </div>
+        <div data-for="split image">{% include 'article/_image_upload.html.twig' with {field:entry.image,label:'image'} %}{{ form_row(entry.alt) }}</div>
+        <div data-for="quote">{{ form_row(entry.attribution) }}</div>
+    {% else %}{{ form_widget(entry) }}{% endif %}
+</section>

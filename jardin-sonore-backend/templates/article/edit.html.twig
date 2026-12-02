@@ -1,0 +1,40 @@
+{% extends 'internal/base.html.twig' %}
+{% trans_default_domain 'article' %}
+{% block internal_body %}
+<section class="internal-card article-editor article-editor--wide" data-controller="article-editor" data-article-editor-preview-value="{{ path('editorial_preview_create') }}" data-token="{{ csrf_token('article-preview') }}" data-upload-url="{{ path('editorial_image_upload') }}" data-upload-error="{{ 'upload_error'|trans }}" data-upload-pending="{{ 'upload_pending'|trans }}" data-author="{{ article.author }}" data-date="{{ (article.publishedAt ?? date())|date('c') }}">
+<header class="internal-page-heading"><h1>{{ (article.id ? 'edit_article' : 'new')|trans }}</h1>
+<div class="article-editor__actions">
+    <a class="internal-button internal-button--secondary" href="{{ article.id ? path('editorial_article_detail',{id:article.id}) : path('editorial_article_index') }}">{{ 'cancel'|trans }}</a>
+    <button class="internal-button internal-button--secondary" type="button" data-action="article-editor#preview">{{ 'preview'|trans }}</button>
+    <button class="internal-button" type="submit" form="article-editor-form">{{ 'save'|trans }}</button>
+</div></header>
+{{ form_start(form,{attr:{class:'internal-form',id:'article-editor-form'}}) }}
+{{ form_errors(form) }}{{ form_row(form.title) }}{{ form_row(form.summary) }}
+<div class="article-editor__layout">
+<aside class="article-editor__settings">
+<details class="article-settings"><summary>{{ 'sources'|trans }}<span aria-hidden="true">⌄</span></summary><div>
+<div data-collection data-index="{{ form.sources|length }}">
+{% for entry in form.sources %}{% include 'article/row.html.twig' with {entry:entry} %}{% endfor %}
+<template>{% include 'article/row.html.twig' with {entry:form.sources.vars.prototype} %}</template>
+<button class="internal-button internal-button--secondary" type="button" data-action="article-editor#add">+ {{ 'add_source'|trans }}</button>
+</div>{% do form.sources.setRendered %}
+</div></details>
+{% for label,fields in {cover:['coverImage','coverAlt'],seo:['seoTitle','seoDescription']} %}
+<details class="article-settings"><summary>{{ label|trans }}<span aria-hidden="true">⌄</span></summary><div>{% for field in fields %}{% if field == 'coverImage' %}{% include 'article/_image_upload.html.twig' with {field:form[field],label:'coverImage'} %}{% else %}{{ form_row(form[field]) }}{% if field in ['seoTitle','seoDescription'] %}<small>{{ (field ~ '_help')|trans }} <output data-counter-for="{{ form[field].vars.id }}"></output></small>{% endif %}{% endif %}{% endfor %}</div></details>
+{% endfor %}
+</aside>
+<section class="article-editor__content" data-collection data-index="{{ form.blocks|length }}" aria-labelledby="article-content-title">
+<header class="article-content-heading"><h2 id="article-content-title">{{ 'blocks'|trans }}</h2><button class="article-plus" type="button" data-first="1" data-action="article-editor#add" title="{{ 'add_block'|trans }}" aria-label="{{ 'add_block'|trans }}">+</button></header>
+{% for entry in form.blocks %}{% include 'article/row.html.twig' with {entry:entry} %}{% endfor %}
+<template>{% include 'article/row.html.twig' with {entry:form.blocks.vars.prototype} %}</template>
+<footer class="article-content-footer"><button class="article-plus" type="button" data-action="article-editor#add" title="{{ 'add_block'|trans }}" aria-label="{{ 'add_block'|trans }}">+</button></footer>
+{% do form.blocks.setRendered %}
+</section>
+</div>
+<div class="article-editor__actions">
+    <a class="internal-button internal-button--secondary" href="{{ article.id ? path('editorial_article_detail',{id:article.id}) : path('editorial_article_index') }}">{{ 'cancel'|trans }}</a>
+    <button class="internal-button internal-button--secondary" type="button" data-action="article-editor#preview">{{ 'preview'|trans }}</button>
+    <button class="internal-button" type="submit" form="article-editor-form">{{ 'save'|trans }}</button>
+</div>
+{{ form_end(form) }}</section>
+{% endblock %}

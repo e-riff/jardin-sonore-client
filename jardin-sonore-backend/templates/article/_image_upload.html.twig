@@ -1,0 +1,10 @@
+{% trans_default_domain 'article' %}
+<div class="article-upload" data-upload>
+{{ form_widget(field) }}
+{{ form_errors(field) }}
+<label for="{{ field.vars.id }}-file">{{ label|trans }}</label>
+<input id="{{ field.vars.id }}-file" type="file" accept="image/jpeg,image/png,image/webp" data-action="change->article-editor#upload">
+<small>{{ 'image_help'|trans }}</small>
+<p role="status" data-upload-status></p>
+<img data-upload-preview src="{{ field.vars.value ?: '' }}" alt="" {% if not field.vars.value %}hidden{% endif %} style="max-width:100%;max-height:180px;border-radius:12px">
+</div>

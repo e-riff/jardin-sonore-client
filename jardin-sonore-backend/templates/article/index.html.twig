@@ -1,0 +1,47 @@
+{% extends 'internal/base.html.twig' %}
+{% trans_default_domain 'article' %}
+{% set title = 'articles'|trans %}
+{% block internal_body %}
+<header class="internal-page-heading"><h1>{{ title }}</h1><a class="internal-button" href="{{ path('editorial_article_new') }}">{{ 'new'|trans }}</a></header>
+<section class="internal-card" data-controller="auto-filter">
+    <form class="internal-search article-search" method="get" data-auto-filter-target="form" data-action="input->auto-filter#schedule change->auto-filter#change submit->auto-filter#submit">
+        <label for="article-query">{{ 'search'|trans }}</label>
+        <div><input id="article-query" name="query" value="{{ query }}">
+            <select name="state" aria-label="{{ 'state'|trans }}">
+                {% for value,label in {'':'all','draft':'draft','published':'published'} %}
+                    <option value="{{ value }}" {% if value == state %}selected{% endif %}>{{ label|trans }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <input type="hidden" name="sort" value="{{ sort.column }}"><input type="hidden" name="direction" value="{{ sort.direction }}">
+    </form>
+    <div data-auto-filter-target="results" aria-live="polite">
+        {% if articles is empty %}<p class="internal-empty-state">{{ 'empty'|trans }}</p>
+        {% else %}
+            {% set options = [] %}
+            {% for column,label in {title:'title',published:'state',updatedAt:'updated'} %}
+                {% set options = options|merge([{value:column,label:label|trans,href:path('editorial_article_index',{query,state,sort:column,direction:sort.nextDirectionFor(column)})}]) %}
+            {% endfor %}
+            <div class="internal-table-wrapper">
+                <twig:TableMobileSort :label="'sort_label'|trans" :selected="sort.column" :options="options" />
+                <table class="internal-table internal-table--compact-mobile"><thead><tr>
+                    {% for option in options %}<th><twig:TableSortHeader :label="option.label" :href="option.href" :active="option.value == sort.column" :direction="sort.direction" /></th>{% endfor %}
+                    <th>{{ 'actions'|trans }}</th></tr></thead><tbody>
+                    {% for article in articles %}
+                        {% set label = article.title ?: 'untitled'|trans %}
+                        {% set detail = path('editorial_article_detail',{id:article.id}) %}
+                        <tr class="internal-table__row--clickable" tabindex="0" data-controller="catalog-row" data-catalog-row-url-value="{{ detail }}" data-action="click->catalog-row#navigate keydown->catalog-row#navigateFromKeyboard" aria-label="{{ 'open'|trans }} · {{ label }}">
+                            <td data-table-mobile="primary" data-label="{{ 'title'|trans }}"><a href="{{ detail }}">{{ label }}</a></td>
+                            <td data-table-mobile="secondary" data-label="{{ 'state'|trans }}">{{ (article.published ? 'published' : 'draft')|trans }}</td>
+                            <td data-table-mobile="secondary" data-label="{{ 'updated'|trans }}">{{ article.updatedAt|date('d/m/Y H:i') }}</td>
+                            <td data-table-mobile="actions" data-label="{{ 'actions'|trans }}">
+                                {% include 'components/_catalog_actions.html.twig' with {editUrl:path('editorial_article_edit',{id:article.id}),editLabel:('edit'|trans) ~ ' · ' ~ label,deleteUrl:path('editorial_article_transition',{id:article.id,operation:'delete'}),deleteLabel:'delete'|trans,itemLabel:label,token:csrf_token('article-' ~ article.id ~ '-delete')} only %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody></table>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

@@ -76,12 +76,12 @@ export default function Header(): JSX.Element {
                         {showDiscoverNavigation ? <div className="relative" onBlur={(event) => {
                             if (!event.currentTarget.contains(event.relatedTarget)) setDiscoverOpen(false);
                         }} ref={discoverRef}>
-                            <button aria-expanded={discoverOpen} className="inline-flex items-center gap-1 whitespace-nowrap font-sans text-sm font-semibold tracking-wider text-on-surface-variant transition hover:text-primary" onClick={() => setDiscoverOpen((open) => !open)} type="button">
+                            <button aria-controls="discover-links" aria-expanded={discoverOpen} className="inline-flex items-center gap-1 whitespace-nowrap font-sans text-sm font-semibold tracking-wider text-on-surface-variant transition hover:text-primary" onClick={() => setDiscoverOpen((open) => !open)} type="button">
                                 {content.discoverLabel} <ChevronDownIcon aria-hidden="true" className="h-3.5 w-3.5" />
                             </button>
-                            {discoverOpen ? <div className="absolute right-0 top-full mt-3 w-64 rounded-xl border border-outline-variant/40 bg-background p-2 soft-shadow">
+                            <div id="discover-links" hidden={!discoverOpen} className="absolute right-0 top-full mt-3 w-64 rounded-xl border border-outline-variant/40 bg-background p-2 soft-shadow">
                                 {content.discoverLinks.map((item) => <Link className="block rounded-lg px-4 py-3 font-sans text-sm font-semibold text-on-surface-variant hover:bg-primary/10 hover:text-primary" href={item.href} key={item.href} onClick={() => setDiscoverOpen(false)}>{item.label}</Link>)}
-                            </div> : null}
+                            </div>
                         </div> : null}
                         <Button className="px-5 py-2 xl:px-6" href="/#contact">{content.reserveCta}</Button>
                         <Link

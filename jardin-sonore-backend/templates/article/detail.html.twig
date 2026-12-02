@@ -1,0 +1,32 @@
+{% extends 'internal/base.html.twig' %}
+{% trans_default_domain 'article' %}
+{% block internal_body %}
+<div class="article-detail" data-controller="article-editor{{ article.published ? ' internal-dialog' : '' }}" data-article-editor-preview-value="{{ path('editorial_preview_create') }}" data-token="{{ csrf_token('article-preview') }}" data-article="{{ {title:article.title,summary:article.summary,author:article.author,publishedAt:(article.publishedAt ?? date())|date('c'),blocks:article.blocks,sources:article.sources,coverImage:article.coverImage,coverAlt:article.coverAlt}|json_encode }}">
+<header class="internal-page-heading"><h1>{{ article.title ?: 'untitled'|trans }}</h1><div class="article-actions">
+<a class="internal-button" href="{{ path('editorial_article_edit',{id:article.id}) }}">{{ 'edit'|trans }}</a>
+<button class="internal-button internal-button--secondary" type="button" data-action="article-editor#previewSaved">{{ 'preview'|trans }}</button>
+{% set operation = article.published ? 'withdraw' : 'publish' %}
+<form method="post" action="{{ path('editorial_article_transition',{id:article.id,operation:operation}) }}">
+<input type="hidden" name="_token" value="{{ csrf_token('article-' ~ article.id ~ '-' ~ operation) }}">
+{% if article.published %}<button type="button" class="internal-button internal-button--secondary" data-action="internal-dialog#open">{{ 'withdraw'|trans }}</button>{% else %}<button class="internal-button internal-button--secondary">{{ 'publish'|trans }}</button>{% endif %}</form>
+<button type="button" class="internal-button internal-button--danger" aria-label="{{ 'delete'|trans }}" title="{{ 'delete'|trans }}" data-action="confirmation-dialog#open" data-confirmation-dialog-action-value="{{ path('editorial_article_transition',{id:article.id,operation:'delete'}) }}" data-confirmation-dialog-item-value="{{ article.title }}" data-confirmation-dialog-token-value="{{ csrf_token('article-' ~ article.id ~ '-delete') }}">{{ 'delete'|trans }}</button>
+</div></header>
+{% if article.published %}
+<div>
+<dialog id="article-withdraw-dialog" class="internal-confirmation-dialog" data-internal-dialog-target="dialog" data-action="cancel->internal-dialog#close click->internal-dialog#closeOnBackdrop">
+<div class="internal-confirmation-dialog__panel"><h2>{{ 'withdraw'|trans }}</h2><p>{{ 'withdraw_help'|trans }}</p>
+<div class="internal-confirmation-dialog__actions"><button type="button" class="internal-button internal-button--secondary" data-action="internal-dialog#close">{{ 'cancel'|trans }}</button>
+<form method="post" action="{{ path('editorial_article_transition',{id:article.id,operation:'withdraw'}) }}"><input type="hidden" name="_token" value="{{ csrf_token('article-' ~ article.id ~ '-withdraw') }}"><button class="internal-button">{{ 'withdraw'|trans }}</button></form></div></div></dialog></div>
+{% endif %}
+<article class="internal-card article-reading"><p>{{ article.author }} · {{ (article.published ? 'published' : 'draft')|trans }}</p>
+<p>{{ article.summary }}</p>{% if article.coverImage %}<img style="max-width:100%" src="{{ article.coverImage }}" alt="{{ article.coverAlt }}">{% endif %}
+{% for block in article.blocks %}
+{% if block.image|default %}<img style="max-width:100%" src="{{ block.image }}" alt="{{ block.alt|default('') }}">{% endif %}
+{% if block.kind == 'heading' %}<h2>{{ block.text|default('')|mailing_intro_rich_text }}</h2>
+{% elseif block.kind == 'quote' %}<blockquote>{{ block.text|default('')|mailing_intro_rich_text }} <cite>{{ block.attribution }}</cite></blockquote>
+{% elseif block.kind == 'list' %}<ul>{% for item in block.items %}<li>{{ item }}</li>{% endfor %}</ul>
+{% else %}<p>{{ block.text|default('')|mailing_intro_rich_text }}</p>{% endif %}{% endfor %}
+{% if article.sources %}<details><summary>{{ 'sources'|trans }}</summary><ul>{% for source in article.sources %}<li>{% if source.url|default %}<a href="{{ source.url }}">{{ source.label }}</a>{% else %}{{ source.label }}{% endif %}</li>{% endfor %}</ul></details>{% endif %}
+</article>
+</div>
+{% endblock %}

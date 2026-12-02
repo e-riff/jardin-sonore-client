@@ -90,13 +90,14 @@ export default class extends Controller {
 
         if (textarea.hidden) {
             textarea.value = editor.innerHTML;
-            editorWrap.hidden = true;
+            editor.hidden = true;
             textarea.hidden = false;
             event.currentTarget.textContent = event.currentTarget.dataset.visualLabel;
             textarea.focus();
             return;
         }
 
+        editor.hidden = false;
         editor.replaceChildren(this.sanitizeHtml(textarea.value));
         editorWrap.hidden = false;
         textarea.hidden = true;

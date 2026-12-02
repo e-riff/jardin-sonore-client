@@ -173,13 +173,13 @@ export default class extends Controller {
     setDesktopGroup(selectedKey) {
         const subnav = this.element.querySelector('.internal-subnav');
 
-        subnav?.classList.toggle('is-directory-hidden', selectedKey === 'directory');
+        subnav?.classList.toggle('is-directory-hidden', selectedKey === 'directory' || selectedKey === 'articles');
 
         for (const button of this.element.querySelectorAll('.internal-primary-nav__link')) {
             const isActive = button.dataset.navGroupKey === selectedKey;
 
             button.classList.toggle('is-active', isActive);
-            button.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+            if (button.matches('button')) button.setAttribute('aria-pressed', isActive ? 'true' : 'false');
 
             if (isActive) {
                 button.setAttribute('aria-current', 'page');
