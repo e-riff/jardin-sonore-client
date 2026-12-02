@@ -1,8 +1,8 @@
 import {notFound} from "next/navigation";
 
-export type ArticleSummary = {slug: string; title: string; summary: string; publishedAt: string; updatedAt: string};
+export type ArticleSummary = {slug: string; title: string; summary: string; coverImage: string | null; coverAlt: string | null; publishedAt: string; updatedAt: string};
 export type Article = ArticleSummary & {
-    author: string; seoTitle: string | null; seoDescription: string | null; coverImage: string | null; coverAlt: string | null;
+    author: string; seoTitle: string | null; seoDescription: string | null;
     blocks: {kind: string; html?: string; text?: string | null; items?: string[]; attribution?: string; image?: string; alt?: string}[];
     sources: {label: string; url?: string | null}[];
 };

@@ -52,11 +52,11 @@ final class ArticleDoctrineRepository extends ServiceEntityRepository implements
         return null === $entity ? null : $this->articleMapper->toDomain($entity);
     }
 
-    /** @return list<array{title: string, slug: string, summary: string, publishedAt: string, updatedAt: string}> */
+    /** @return list<array{title: string, slug: string, summary: string, coverImage: ?string, coverAlt: ?string, publishedAt: string, updatedAt: string}> */
     public function publishedPage(int $page, int $size): array
     {
         $rows = $this->createQueryBuilder('article')
-            ->select('article.title, article.slug, article.summary, article.publishedAt, article.updatedAt')
+            ->select('article.title, article.slug, article.summary, article.coverImage, article.coverAlt, article.publishedAt, article.updatedAt')
             ->where('article.published = true')
             ->orderBy('article.publishedAt', 'DESC')
             ->addOrderBy('article.id', 'DESC')
