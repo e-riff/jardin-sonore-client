@@ -54,9 +54,9 @@ final class ArticlePreviewController extends AbstractController
             unset($block['html']);
             unset($block['itemsHtml']);
             if ('list' === ($block['kind'] ?? null)) {
-                $block['itemsHtml'] = array_map(static fn (string $item): ?string => preg_match('/<[^>]+>/', $item) ? $formatter->format($item)->html : null, $block['items'] ?? []);
+                $block['itemsHtml'] = array_map(static fn (string $item): ?string => preg_match('/<[^>]+>|&(?:#\d+|#x[0-9a-f]+|[a-z]+);/i', $item) ? $formatter->format($item)->html : null, $block['items'] ?? []);
             }
-            if (isset($block['text']) && preg_match('/<[^>]+>/', $block['text'])) {
+            if (isset($block['text']) && preg_match('/<[^>]+>|&(?:#\d+|#x[0-9a-f]+|[a-z]+);/i', $block['text'])) {
                 $block['html'] = $formatter->format($block['text'])->html;
             }
         }

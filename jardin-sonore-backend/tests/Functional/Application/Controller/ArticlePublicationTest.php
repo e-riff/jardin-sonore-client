@@ -9,6 +9,7 @@ use App\Infrastructure\Doctrine\Entity\ArticleEntity;
 use App\Kernel;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpKernel\KernelInterface;
 
 final class ArticlePublicationTest extends WebTestCase
@@ -22,7 +23,7 @@ final class ArticlePublicationTest extends WebTestCase
         $article->slug = 'formatted-list-' . bin2hex(random_bytes(6));
         $article->published = true;
         $article->publishedAt = $article->updatedAt;
-        $article->blocks = [['kind' => 'list', 'items' => ['<strong>Music</strong><script>alert(1)</script>', '**Plain Markdown**']]];
+        $article->blocks = [['kind' => 'list', 'items' => ['<strong>Music</strong><script>alert(1)</script>', '**Plain Markdown**', 'L&#039;écoute &amp; le jeu']]];
         $entityManager->persist($article);
         $entityManager->flush();
 
@@ -32,6 +33,7 @@ final class ArticlePublicationTest extends WebTestCase
         self::assertStringContainsString('<strong>Music</strong>', $payload['blocks'][0]['itemsHtml'][0]);
         self::assertStringNotContainsString('<script', $payload['blocks'][0]['itemsHtml'][0]);
         self::assertNull($payload['blocks'][0]['itemsHtml'][1]);
+        self::assertSame("L'écoute & le jeu", html_entity_decode($payload['blocks'][0]['itemsHtml'][2], ENT_QUOTES | ENT_HTML5));
     }
 
     /** @param array<string, mixed> $options */
@@ -54,15 +56,19 @@ final class ArticlePublicationTest extends WebTestCase
         $crawler = $client->request('GET', '/editorial/articles/new');
         self::assertResponseIsSuccessful();
         $token = $crawler->filterXPath('//input[@name="article[_token]"]')->attr('value');
+        $imagePath = tempnam(sys_get_temp_dir(), 'article-cover-');
+        file_put_contents($imagePath, base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a0u8AAAAASUVORK5CYII='));
         $client->request('POST', '/editorial/articles/new', ['article' => [
             '_token' => $token, 'title' => 'Temps musical', 'summary' => 'Une réflexion',
             'sources' => [['label' => 'Un livre — son auteur', 'url' => '']],
             'coverImage' => 'http://localhost:3000/images/cover.webp',
             'blocks' => [['kind' => 'split', 'text' => 'Présence musicale', 'image' => 'http://localhost:8080/uploads/image.webp', 'alt' => 'Instruments']],
-        ]]);
+        ]], ['article' => ['coverFile' => new UploadedFile($imagePath, 'cover.png', 'image/png', null, true)]]);
         self::assertResponseRedirects();
         $detail = $client->getResponse()->headers->get('Location');
         self::assertIsString($detail);
+        $savedArticle = static::getContainer()->get(EntityManagerInterface::class)->find(ArticleEntity::class, (int) basename($detail));
+        self::assertStringContainsString('/uploads/mailing/content/', $savedArticle->coverImage);
         $crawler = $client->followRedirect();
         self::assertResponseIsSuccessful();
         $preview = $crawler->filterXPath('//*[@data-article]');

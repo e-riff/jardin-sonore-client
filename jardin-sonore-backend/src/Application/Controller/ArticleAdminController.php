@@ -6,6 +6,7 @@ namespace App\Application\Controller;
 
 use App\Application\Backoffice\TableSort;
 use App\Application\Form\ArticleType;
+use App\Application\Storage\MailingIntroImageStorageInterface;
 use App\Domain\Model\Editorial\Article;
 use App\Infrastructure\Doctrine\Repository\ArticleDoctrineRepository;
 use App\Infrastructure\Mailing\NewsletterRichTextFormatter;
@@ -36,7 +37,7 @@ final class ArticleAdminController extends AbstractController
 
     #[Route('/new', name: 'new', methods: ['GET', 'POST'])]
     #[Route('/{id}/edit', name: 'edit', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
-    public function edit(Request $request, ArticleDoctrineRepository $repository, NewsletterRichTextFormatter $formatter, ?int $id = null): Response
+    public function edit(Request $request, ArticleDoctrineRepository $repository, NewsletterRichTextFormatter $formatter, MailingIntroImageStorageInterface $imageStorage, ?int $id = null): Response
     {
         $article = null === $id ? Article::draft('Emeric RIFF', new DateTimeImmutable()) : $repository->getById($id);
         if (null === $article) {
@@ -58,6 +59,10 @@ final class ArticleAdminController extends AbstractController
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             $values = $form->getData();
+            $coverFile = $form->get('coverFile')->getData();
+            if (null !== $coverFile) {
+                $values['coverImage'] = $request->getSchemeAndHttpHost() . '/' . $imageStorage->store($coverFile);
+            }
             $submitted = $request->request->all($form->getName());
             foreach (['blocks', 'sources'] as $collection) {
                 $ordered = [];
