@@ -30,6 +30,15 @@
 
 Livraison autorisée le 3 décembre : nouvelle suite complète 905 tests / 4 794 assertions sans échec, 2 dépréciations et 16 notices existantes. Revue indépendante sans blocage critique ou important. Précontrôle production : schéma synchronisé, aucune migration en attente avant transfert. Le verrou `MCP_ARTICLE_WRITE_ENABLED` est désactivé par défaut dans le code ; son activation en production accompagne cette livraison autorisée.
 
+## Livraison réalisée
+
+- Commit `822351bc` sur `main`, tag `deploy-editorial-mcp-20261203-01` ; branche et tag poussés avant déploiement.
+- `make deploy-backend` réussi : migration automatique `Version20261202140941` (1 migration / 2 requêtes), 88 assets, cache reconstruit, signal de renouvellement des workers envoyé.
+- `make deploy-client` réussi : installation verrouillée, lint sans erreur, build Next/Turbopack et transfert, redémarrage Passenger demandé. Les avis npm déjà documentés restent présents ; aucun changement de dépendance.
+- `MCP_ARTICLE_WRITE_ENABLED=1` configuré en production puis cache reconstruit. Sauvegarde précédente de `.env.local` dans `var/releases/deploy-editorial-mcp-20261203-01/env.local.before-article-enable` (non publique).
+- Production : `lint:container` valide ; schéma Doctrine synchronisé ; 85 migrations exécutées, zéro en attente. Contrôle HTTP authentifié MCP : 80 outils, recherche articles réussie, création/modification/retrait/upload actifs et validation des entrées invalides opérationnelle, sans écriture de recette. Page publique `/articles` HTTP 200.
+- [Prompt complet du connecteur](../../mcp-mail-assistant-message.md) réécrit après livraison : les 80 noms d’outils ont été comparés au registre ; aucun absent. Exemples et limites issus des contrats réels.
+
 ## Périmètre ultérieur
 
 RSS et révisions éditoriales d’articles publiés restent différés. La publication se fait dans le backoffice après relecture humaine.
