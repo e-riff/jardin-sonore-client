@@ -1,6 +1,18 @@
 {% for block in blocks %}
     {% if block.kind == 'paragraph' %}
         <p style="margin:0 0 20px 0; color:#554240; font-size:16px; line-height:28px;">{{ block.textHtml|raw }}</p>
+    {% elseif block.kind == 'quote' %}
+        <blockquote style="margin:0 0 24px;padding:12px 20px;border-left:3px solid #a64d43;color:#554240;font-size:18px;line-height:28px;">{{ block.textHtml|raw }}{% if block.attribution|default('') %}<footer style="margin-top:12px;font-size:14px;">— {{ block.attribution }}</footer>{% endif %}</blockquote>
+    {% elseif block.kind == 'list' %}
+        {% set listTag = block.ordered|default(false) ? 'ol' : 'ul' %}
+        <{{ listTag }} style="margin:0 0 24px;padding-left:24px;color:#554240;font-size:16px;line-height:28px;">{% for item in block.itemsHtml %}<li>{{ item|raw }}</li>{% endfor %}</{{ listTag }}>
+    {% elseif block.kind == 'article' %}
+        <div style="margin:0 0 24px;color:#554240;font-size:16px;line-height:28px;">
+            {% if block.articleAvailable and block.showCover and block.coverImage %}<img src="{{ block.coverImage }}" alt="{{ block.coverAlt|default('') }}" width="544" style="display:block;width:100%;max-width:544px;height:auto;margin-bottom:16px;">{% endif %}
+            <h3 style="font-size:21px;line-height:28px;">{{ block.articleTitle }}</h3>
+            <p>{{ block.textHtml|raw }}</p>
+            {% if block.articleAvailable %}<p><a href="{{ block.articleUrl }}" style="color:#a64d43;">{{ 'mailing.form.article_read'|trans({}, 'mailing') }}</a></p>{% endif %}
+        </div>
     {% elseif block.kind == 'image' %}
         <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 20px 0;">
             <tr>

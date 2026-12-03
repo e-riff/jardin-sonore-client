@@ -24,7 +24,7 @@
 {% if block.image|default %}<img style="max-width:100%" src="{{ block.image }}" alt="{{ block.alt|default('') }}">{% endif %}
 {% if block.kind == 'heading' %}<h2>{{ block.text|default('')|mailing_intro_rich_text }}</h2>
 {% elseif block.kind == 'quote' %}<blockquote>{{ block.text|default('')|mailing_intro_rich_text }} <cite>{{ block.attribution }}</cite></blockquote>
-{% elseif block.kind == 'list' %}<ul>{% for item in block.items %}<li>{{ item }}</li>{% endfor %}</ul>
+{% elseif block.kind == 'list' %}<ul>{% for item in block.items %}<li>{{ item|mailing_intro_rich_text }}</li>{% endfor %}</ul>
 {% else %}<p>{{ block.text|default('')|mailing_intro_rich_text }}</p>{% endif %}{% endfor %}
 {% if article.sources %}<details><summary>{{ 'sources'|trans }}</summary><ul>{% for source in article.sources %}<li>{% if source.url|default %}<a href="{{ source.url }}">{{ source.label }}</a>{% else %}{{ source.label }}{% endif %}</li>{% endfor %}</ul></details>{% endif %}
 </article>

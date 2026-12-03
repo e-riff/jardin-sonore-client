@@ -337,13 +337,14 @@ final class MailingCampaign implements UuidIdentifiableInterface
             $imagePath = $introBlock['imagePath'] ?? null;
 
             if (!is_string($id) || 1 !== preg_match('/^[a-zA-Z0-9-]{1,64}$/', $id) || isset($seenIds[$id])
-                || !in_array($kind, ['paragraph', 'image', 'split'], true)) {
+                || !in_array($kind, ['paragraph', 'image', 'split', 'quote', 'list', 'article'], true)) {
                 throw new InvalidArgumentException('Invalid mailing introduction block.');
             }
 
+            MailingEditorialBlock::validate($introBlock);
             $seenIds[$id] = true;
 
-            if (in_array($kind, ['paragraph', 'split'], true)) {
+            if (in_array($kind, ['paragraph', 'split', 'quote', 'list', 'article'], true)) {
                 if (!is_string($text) || '' === trim(strip_tags($text))) {
                     throw new InvalidArgumentException('Mailing introduction block requires text.');
                 }

@@ -10,6 +10,8 @@ return static function (ClassMetadata $metadata): void {
         'idx_article_publication' => ['columns' => ['published', 'published_at', 'id']],
     ]]);
     $metadata->mapField(['fieldName' => 'id', 'type' => Types::INTEGER, 'id' => true]);
+    $metadata->mapField(['fieldName' => 'mcpRequestId', 'type' => Types::STRING, 'length' => 64, 'unique' => true, 'nullable' => true]);
+    $metadata->mapField(['fieldName' => 'mcpRequestHash', 'type' => Types::STRING, 'length' => 64, 'nullable' => true]);
     $metadata->mapField(['fieldName' => 'title', 'type' => Types::STRING]);
     $metadata->mapField(['fieldName' => 'slug', 'type' => Types::STRING, 'unique' => true, 'nullable' => true]);
     $metadata->mapField(['fieldName' => 'summary', 'type' => Types::TEXT]);

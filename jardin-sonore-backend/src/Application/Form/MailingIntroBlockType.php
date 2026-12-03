@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Application\Form;
 
+use App\Application\Backoffice\TableSort;
 use App\Application\Form\Model\MailingIntroBlockFormModel;
+use App\Infrastructure\Doctrine\Repository\ArticleDoctrineRepository;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
@@ -20,6 +22,10 @@ use Symfony\UX\Dropzone\Form\DropzoneType;
 /** @extends AbstractType<MailingIntroBlockFormModel> */
 final class MailingIntroBlockType extends AbstractType
 {
+    public function __construct(private readonly ArticleDoctrineRepository $articleRepository)
+    {
+    }
+
     /**
      * @param FormBuilderInterface<MailingIntroBlockFormModel|null> $builder
      * @param array<string, mixed>                                  $options
@@ -27,15 +33,32 @@ final class MailingIntroBlockType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $disabled = true === $options['locked'];
+        $articleChoices = [];
+        foreach ($this->articleRepository->searchCatalog('', 'published', TableSort::fromQuery('title', 'asc', ['title'], 'title', 'asc')) as $article) {
+            $articleChoices["{$article['title']} (#{$article['id']})"] = $article['id'];
+        }
 
         $builder
             ->add('id', HiddenType::class)
+            ->add('articleId', ChoiceType::class, [
+                'label' => 'mailing.form.article_selection',
+                'choices' => $articleChoices,
+                'choice_translation_domain' => false,
+                'required' => false,
+                'disabled' => $disabled,
+            ])
+            ->add('showCover', CheckboxType::class, ['label' => 'mailing.form.show_cover', 'required' => false, 'disabled' => $disabled])
+            ->add('attribution', TextType::class, ['label' => 'mailing.form.attribution', 'required' => false, 'empty_data' => '', 'disabled' => $disabled])
+            ->add('ordered', CheckboxType::class, ['label' => 'mailing.form.ordered', 'required' => false, 'disabled' => $disabled])
             ->add('kind', ChoiceType::class, [
                 'label' => 'mailing.form.intro_kind',
                 'choices' => [
                     'mailing.form.intro_paragraph' => 'paragraph',
                     'mailing.form.intro_image' => 'image',
                     'mailing.form.intro_split' => 'split',
+                    'mailing.form.intro_quote' => 'quote',
+                    'mailing.form.intro_list' => 'list',
+                    'mailing.form.intro_article' => 'article',
                 ],
                 'disabled' => $disabled,
             ])

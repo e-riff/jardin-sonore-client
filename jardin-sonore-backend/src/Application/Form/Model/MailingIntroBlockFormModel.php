@@ -25,6 +25,11 @@ final class MailingIntroBlockFormModel
 
     public string $imageSide = 'right';
 
+    public ?int $articleId = null;
+    public bool $showCover = false;
+    public string $attribution = '';
+    public bool $ordered = false;
+
     #[Image(
         maxSize: '5M',
         mimeTypes: ['image/jpeg', 'image/png', 'image/webp'],
@@ -50,6 +55,11 @@ final class MailingIntroBlockFormModel
         $model->imageDecorative = true === ($block['imageDecorative'] ?? false);
         $model->imageSide = is_string($block['imageSide'] ?? null) ? $block['imageSide'] : 'right';
 
+        $model->articleId = isset($block['articleId']) ? (int) $block['articleId'] : null;
+        $model->showCover = true === ($block['showCover'] ?? false);
+        $model->attribution = (string) ($block['attribution'] ?? '');
+        $model->ordered = true === ($block['ordered'] ?? false);
+
         return $model;
     }
 
@@ -63,6 +73,10 @@ final class MailingIntroBlockFormModel
             imageAlt: $this->imageAlt,
             imageDecorative: $this->imageDecorative,
             imageSide: $this->imageSide,
+            articleId: $this->articleId,
+            showCover: $this->showCover,
+            attribution: $this->attribution,
+            ordered: $this->ordered,
         );
     }
 }

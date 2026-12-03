@@ -217,8 +217,38 @@ export default class extends Controller {
     updateFields(row) {
         const kind = row.querySelector('select[name$="[kind]"]').value;
         row.querySelector('[data-mailing-intro-text-field]').hidden = kind === 'image';
-        row.querySelector('[data-mailing-intro-image-field]').hidden = kind === 'paragraph';
+        row.querySelector('[data-mailing-intro-image-field]').hidden = !['image', 'split'].includes(kind);
+        for (const type of ['article', 'quote', 'list']) {
+            row.querySelector(`[data-mailing-intro-${type}-field]`).hidden = kind !== type;
+        }
+        const article = row.querySelector('select[name$="[articleId]"]');
+        row.querySelector('[data-mailing-intro-article-title]').textContent = article.selectedOptions[0]?.textContent || '';
         row.querySelector('[data-mailing-intro-side-field]').hidden = kind !== 'split';
+    }
+
+    openArticles(event) {
+        event.currentTarget.closest('[data-mailing-intro-block-row]').querySelector('dialog').showModal();
+    }
+
+    closeArticles(event) {
+        event.preventDefault();
+        event.currentTarget.closest('dialog').close();
+    }
+
+    closeArticleBackdrop(event) {
+        if (event.target === event.currentTarget) event.currentTarget.close();
+    }
+
+    searchArticles(event) {
+        const query = event.currentTarget.value.toLocaleLowerCase();
+        event.currentTarget.closest('dialog').querySelectorAll('option').forEach((option) => {
+            option.hidden = !option.textContent.toLocaleLowerCase().includes(query);
+        });
+    }
+
+    selectArticle(event) {
+        this.updateFields(event.currentTarget.closest('[data-mailing-intro-block-row]'));
+        this.changed();
     }
 
     reindex() {

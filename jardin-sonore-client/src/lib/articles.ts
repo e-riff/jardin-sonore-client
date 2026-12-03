@@ -3,7 +3,7 @@ import {notFound} from "next/navigation";
 export type ArticleSummary = {slug: string; title: string; summary: string; coverImage: string | null; coverAlt: string | null; publishedAt: string; updatedAt: string};
 export type Article = ArticleSummary & {
     author: string; seoTitle: string | null; seoDescription: string | null;
-    blocks: {kind: string; html?: string; text?: string | null; items?: string[]; attribution?: string; image?: string; alt?: string}[];
+    blocks: {kind: string; html?: string; text?: string | null; items?: string[]; itemsHtml?: (string | null)[]; attribution?: string; image?: string; alt?: string}[];
     sources: {label: string; url?: string | null}[];
 };
 

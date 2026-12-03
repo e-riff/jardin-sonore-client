@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Functional\Application\Controller;
 
 use App\Infrastructure\Doctrine\Entity\AdminUserEntity;
+use App\Infrastructure\Doctrine\Entity\ArticleEntity;
 use App\Kernel;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -12,6 +13,27 @@ use Symfony\Component\HttpKernel\KernelInterface;
 
 final class ArticlePublicationTest extends WebTestCase
 {
+    public function testPublicListFormattingIsSanitizedWithoutLosingPlainItems(): void
+    {
+        $client = static::createClient();
+        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $article = new ArticleEntity();
+        $article->title = 'Formatted list';
+        $article->slug = 'formatted-list-' . bin2hex(random_bytes(6));
+        $article->published = true;
+        $article->publishedAt = $article->updatedAt;
+        $article->blocks = [['kind' => 'list', 'items' => ['<strong>Music</strong><script>alert(1)</script>', '**Plain Markdown**']]];
+        $entityManager->persist($article);
+        $entityManager->flush();
+
+        $client->request('GET', '/api/articles/' . $article->slug);
+        self::assertResponseIsSuccessful();
+        $payload = json_decode((string) $client->getResponse()->getContent(), true, flags: JSON_THROW_ON_ERROR);
+        self::assertStringContainsString('<strong>Music</strong>', $payload['blocks'][0]['itemsHtml'][0]);
+        self::assertStringNotContainsString('<script', $payload['blocks'][0]['itemsHtml'][0]);
+        self::assertNull($payload['blocks'][0]['itemsHtml'][1]);
+    }
+
     /** @param array<string, mixed> $options */
     protected static function createKernel(array $options = []): KernelInterface
     {

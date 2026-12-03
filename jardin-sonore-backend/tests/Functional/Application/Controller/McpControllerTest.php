@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Application\Controller;
 
+use App\Application\Mcp\ArticleToolRegistry;
+use App\Application\Mcp\McpProtocol;
+use App\Application\Mcp\ReadToolRegistry;
+use App\Application\Mcp\WriteToolRegistry;
 use App\Infrastructure\Doctrine\Entity\SessionFamilyEntity;
 use App\Infrastructure\Doctrine\Entity\SessionSummaryEntity;
 use App\Kernel;
@@ -15,6 +19,47 @@ use Symfony\Component\HttpKernel\KernelInterface;
 
 final class McpControllerTest extends WebTestCase
 {
+    public function testArticleWritesAreDisabledAndReadToolsRemainListed(): void
+    {
+        $this->client->request('POST', '/api/mcp', server: [
+            'HTTP_AUTHORIZATION' => 'Bearer test-mcp-token',
+            'HTTP_ACCEPT' => 'application/json, text/event-stream',
+            'CONTENT_TYPE' => 'application/json',
+        ], content: json_encode(['jsonrpc' => '2.0', 'id' => 80, 'method' => 'tools/list'], JSON_THROW_ON_ERROR));
+        self::assertResponseIsSuccessful();
+        $response = json_decode((string) $this->client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
+        $names = array_column($response['result']['tools'], 'name');
+        foreach (['search_articles', 'get_article', 'create_article_draft', 'update_article_draft', 'withdraw_article', 'upload_article_image'] as $name) {
+            self::assertContains($name, $names);
+        }
+        self::assertNotContains('publish_article', $names);
+        self::assertNotContains('delete_article', $names);
+        foreach (['create_article_draft', 'update_article_draft', 'withdraw_article', 'upload_article_image'] as $name) {
+            $this->client->request('POST', '/api/mcp', server: [
+                'HTTP_AUTHORIZATION' => 'Bearer test-mcp-token',
+                'HTTP_ACCEPT' => 'application/json, text/event-stream',
+                'CONTENT_TYPE' => 'application/json',
+            ], content: json_encode(['jsonrpc' => '2.0', 'id' => 81, 'method' => 'tools/call', 'params' => ['name' => $name, 'arguments' => new stdClass()]], JSON_THROW_ON_ERROR));
+            self::assertResponseIsSuccessful();
+            $response = json_decode((string) $this->client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
+            self::assertTrue($response['result']['isError']);
+            self::assertStringContainsString('disabled', $response['result']['content'][0]['text']);
+        }
+    }
+
+    public function testArticleWritesRequireBothGlobalAndDedicatedGates(): void
+    {
+        $container = self::getContainer();
+        foreach ([[true, false], [false, true]] as [$globalEnabled, $articleEnabled]) {
+            $protocol = new McpProtocol($container->get(ReadToolRegistry::class), $container->get(WriteToolRegistry::class), $container->get(ArticleToolRegistry::class), $globalEnabled, $articleEnabled);
+            foreach (['create_article_draft', 'update_article_draft', 'withdraw_article', 'upload_article_image'] as $name) {
+                $response = $protocol->handle(['jsonrpc' => '2.0', 'id' => 82, 'method' => 'tools/call', 'params' => ['name' => $name, 'arguments' => []]]);
+                self::assertTrue($response['result']['isError']);
+                self::assertStringContainsString('disabled', $response['result']['content'][0]['text']);
+            }
+        }
+    }
+
     public function testRejectsObjectsUsedAsAttachmentArraysBeforeDispatch(): void
     {
         foreach (['{}', '{"0":{"filename":"devis.pdf","mimeType":"application/pdf","base64":"UERG"}}'] as $jsonObject) {

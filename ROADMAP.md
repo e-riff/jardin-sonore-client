@@ -1,5 +1,15 @@
 # Roadmap Jardin Sonore
 
+## Articles publics et intégration newsletter/MCP
+
+Articles V1 déployés le 2 décembre : `193375a7`, tag `deploy-articles-v1-20261202-01`, puis vignettes de couverture à gauche dans la liste sous `34393762`, tag `deploy-articles-cover-thumbnails-20261202-01`. La migration `Version20261202073945` est appliquée en production. L’éditeur, les aperçus, les pages publiques, la pagination et le sitemap sont livrés. Le contenu de démonstration local n’a pas été transféré par le déploiement.
+
+Suite implémentée localement, non déployée : sélection d’un article publié dans les mails avec introduction libre et couverture facultative ; blocs citation/liste ; mêmes capacités lors de la création et de la modification MCP des newsletters et démarchages. `campaignType` est obligatoire à la création MCP (`newsletter` ou `outreach`) et la newsletter reprend son masque d’audience réservé.
+
+Accès MCP articles implémenté : lecture/recherche, création/modification des brouillons, images et dépublication sur demande explicite ; publication et suppression interdites. Toute modification MCP d’un article publié est refusée. Les écritures exigent le verrou global et `MCP_ARTICLE_WRITE_ENABLED=1` (désactivé par défaut). Migration technique `Version20261202140941` appliquée uniquement en local/test, schéma local synchronisé. Les révisions éditoriales et le RSS sont différés. [Plan et contrôles](docs/superpowers/plans/2026-12-02-articles-newsletter-mcp.md), [guide MCP avec exemples HTML/couleurs/images](docs/mcp-editorial-tools.md). Prochaine étape : recette utilisateur puis livraison et activation du verrou articles ; aucun commit/tag/déploiement de ce lot à ce stade.
+
+Audit npm du 2 décembre : Next.js 16.4.3 reste signalé en production pour les avis modérés corrigés en 16.4.5 (16.4.6 disponible). La critique `cross-spawn` du rapport complet appartient aux outils de développement et concerne Windows ; elle est absente de `npm audit --omit=dev`. Aucune mise à niveau de dépendance effectuée pendant la livraison articles.
+
 ## Premières adoptions 8.2 — formulaire DTO et e-mails séparés
 
 Lot **déployé le 1er décembre 2026** depuis `main`, commit `ac62e7a2`, tag `deploy-dto-email-transport-20261201-01`. Validation avant livraison : **865 tests PHP / 4 595 assertions sans échec** (2 dépréciations, 16 notices), **13 tests Node** du garde-fou de livraison ; PHPStan, style, conteneur, 170 templates Twig, Compose, syntaxe shell et cache prod valides ; 86 assets compilés. [Cadrage](docs/superpowers/specs/2026-11-30-symfony82-forms-messenger-design.md) et [plan/bilan](docs/superpowers/plans/2026-11-30-symfony82-forms-messenger.md).

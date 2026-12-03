@@ -52,6 +52,10 @@ final class ArticlePreviewController extends AbstractController
         $article = json_decode($request->request->getString('payload'), true, flags: JSON_THROW_ON_ERROR);
         foreach ($article['blocks'] as &$block) {
             unset($block['html']);
+            unset($block['itemsHtml']);
+            if ('list' === ($block['kind'] ?? null)) {
+                $block['itemsHtml'] = array_map(static fn (string $item): ?string => preg_match('/<[^>]+>/', $item) ? $formatter->format($item)->html : null, $block['items'] ?? []);
+            }
             if (isset($block['text']) && preg_match('/<[^>]+>/', $block['text'])) {
                 $block['html'] = $formatter->format($block['text'])->html;
             }

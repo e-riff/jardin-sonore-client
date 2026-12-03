@@ -5,14 +5,17 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Infrastructure\Mailing;
 
 use App\Application\Mailing\RenderedNewsletter;
+use App\Domain\Model\Editorial\Article;
 use App\Domain\Model\Mailing\MailingCampaign;
 use App\Domain\Model\Mailing\MailingCampaignContent;
 use App\Domain\Model\Mailing\MailingCampaignType;
 use App\Domain\Model\Mailing\MailingRecommendation;
 use App\Domain\Model\Mailing\NewsletterAudienceFilter;
+use App\Domain\Repository\ArticleRepositoryInterface;
 use App\Infrastructure\Mailing\NewsletterMainTextFormatter;
 use App\Infrastructure\Mailing\NewsletterRichTextFormatter;
 use App\Infrastructure\Mailing\TwigNewsletterRenderer;
+use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Twig\Environment;
@@ -127,11 +130,47 @@ final class TwigNewsletterRendererTest extends TestCase
         }
     }
 
+    public function testPublishedArticleUsesItsSnapshotAndOwnIntroductionWithoutNestedLinks(): void
+    {
+        $article = new Article(12, 'Titre actuel', 'nouveau-slug', 'Résumé ignoré', 'article', 'Auteur', [], [], null, null, null, null, true, new DateTimeImmutable(), new DateTimeImmutable());
+        $repository = $this->createMock(ArticleRepositoryInterface::class);
+        $repository->method('getById')->with(12)->willReturn($article);
+        $rendered = $this->renderCampaign('Objet', null, 'Compatibilité', introBlocks: [
+            ['id' => 'a', 'kind' => 'article', 'text' => 'Introduction <a href="https://example.test/source">source</a>', 'articleId' => 12, 'articleTitle' => 'Titre choisi', 'articleUrl' => 'https://example.test/articles/choisi', 'showCover' => true, 'coverImage' => 'https://example.test/cover.webp', 'coverAlt' => 'Tambour'],
+        ], articleRepository: $repository);
+        self::assertStringContainsString('Titre choisi', $rendered->html);
+        self::assertStringContainsString('alt="Tambour"', $rendered->html);
+        self::assertStringContainsString('https://example.test/articles/choisi', $rendered->text);
+        self::assertStringNotContainsString('Résumé ignoré', $rendered->html);
+        self::assertStringNotContainsString('nouveau-slug', $rendered->html);
+        self::assertDoesNotMatchRegularExpression('~<a[^>]*>[^<]*<a~', $rendered->html);
+    }
+
+    public function testEditorialBlocksRenderSemanticHtmlAndPlainTextSafely(): void
+    {
+        $rendered = $this->renderCampaign('Objet', null, 'Compatibilité', introBlocks: [
+            ['id' => 'q', 'kind' => 'quote', 'text' => '<strong>Écouter</strong><script>bad()</script>', 'attribution' => 'Auteur'],
+            ['id' => 'l', 'kind' => 'list', 'text' => '<p>Premier</p><p>Second</p>', 'ordered' => true],
+            ['id' => 'a', 'kind' => 'article', 'text' => 'Notre introduction <a href="https://example.test/source">source</a>', 'articleId' => 12, 'articleTitle' => 'Article retiré', 'articleUrl' => 'https://example.test/articles/retire', 'showCover' => true, 'coverImage' => 'https://example.test/cover.webp'],
+        ]);
+        self::assertStringContainsString('<blockquote', $rendered->html);
+        self::assertStringContainsString('<ol ', $rendered->html);
+        self::assertStringContainsString('<li>Premier</li>', $rendered->html);
+        self::assertStringContainsString("1. Premier\n2. Second", $rendered->text);
+        self::assertStringContainsString('— Auteur', $rendered->text);
+        self::assertStringContainsString('Notre introduction', $rendered->html);
+        self::assertStringContainsString('https://example.test/source', $rendered->html);
+        self::assertStringNotContainsString('https://example.test/articles/retire', $rendered->html);
+        self::assertStringNotContainsString('https://example.test/articles/retire', $rendered->text);
+        self::assertStringNotContainsString('cover.webp', $rendered->html);
+        self::assertStringNotContainsString('bad()', $rendered->html);
+    }
+
     /**
      * @param list<array<string, mixed>>|null $introBlocks
      * @param list<MailingRecommendation>     $recommendations
      */
-    private function renderCampaign(string $emailSubject, ?string $subtitle, string $mainText, ?array $introBlocks = null, ?string $preheader = null, array $recommendations = [], ?MailingCampaignContent $structuredContent = null): RenderedNewsletter
+    private function renderCampaign(string $emailSubject, ?string $subtitle, string $mainText, ?array $introBlocks = null, ?string $preheader = null, array $recommendations = [], ?MailingCampaignContent $structuredContent = null, ?ArticleRepositoryInterface $articleRepository = null): RenderedNewsletter
     {
         $twig = new Environment(new FilesystemLoader(__DIR__ . '/../../../../templates'));
         $twig->addFunction(new TwigFunction('asset', static fn (string $path): string => "/{$path}"));
@@ -161,6 +200,6 @@ final class TwigNewsletterRendererTest extends TestCase
 
         $mailingCampaign->replaceRecommendations($recommendations);
 
-        return (new TwigNewsletterRenderer($twig, $urlGenerator, new NewsletterMainTextFormatter(), new NewsletterRichTextFormatter()))->render($mailingCampaign);
+        return (new TwigNewsletterRenderer($twig, $urlGenerator, new NewsletterMainTextFormatter(), new NewsletterRichTextFormatter(), $articleRepository))->render($mailingCampaign);
     }
 }

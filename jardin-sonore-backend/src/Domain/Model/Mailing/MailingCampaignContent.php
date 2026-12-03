@@ -47,11 +47,12 @@ final readonly class MailingCampaignContent
             foreach ($section['blocks'] as $block) {
                 if (!is_array($block) || !is_string($block['id'] ?? null)
                     || 1 !== preg_match('/^[a-zA-Z0-9-]{1,64}$/', $block['id'])
-                    || isset($seenIds[$block['id']]) || !in_array($block['kind'] ?? null, ['paragraph', 'image', 'split'], true)) {
+                    || isset($seenIds[$block['id']]) || !in_array($block['kind'] ?? null, ['paragraph', 'image', 'split', 'quote', 'list', 'article'], true)) {
                     throw new InvalidArgumentException('Invalid mailing section block.');
                 }
+                MailingEditorialBlock::validate($block);
                 $seenIds[$block['id']] = true;
-                if (in_array($block['kind'], ['paragraph', 'split'], true) && !is_string($block['text'] ?? null)) {
+                if (in_array($block['kind'], ['paragraph', 'split', 'quote', 'list', 'article'], true) && !is_string($block['text'] ?? null)) {
                     throw new InvalidArgumentException('Mailing section text must be a string.');
                 }
                 if (in_array($block['kind'], ['image', 'split'], true)) {

@@ -16,6 +16,10 @@ final readonly class MailingIntroBlockInput
         public ?string $imageAlt,
         public bool $imageDecorative,
         public string $imageSide,
+        public ?int $articleId = null,
+        public bool $showCover = false,
+        public string $attribution = '',
+        public bool $ordered = false,
     ) {
     }
 }

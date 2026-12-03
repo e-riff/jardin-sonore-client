@@ -9,6 +9,8 @@ use DateTimeImmutable;
 final class ArticleEntity
 {
     public ?int $id = null;
+    public ?string $mcpRequestId = null;
+    public ?string $mcpRequestHash = null;
     public string $title = '';
     public ?string $slug = null;
     public string $summary = '';

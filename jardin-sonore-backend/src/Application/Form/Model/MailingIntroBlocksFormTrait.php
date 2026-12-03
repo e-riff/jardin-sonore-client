@@ -53,12 +53,12 @@ trait MailingIntroBlocksFormTrait
             }
             $seenIds[$block->id] = true;
 
-            if (!in_array($block->kind, ['paragraph', 'image', 'split'], true)) {
+            if (!in_array($block->kind, ['paragraph', 'image', 'split', 'quote', 'list', 'article'], true)) {
                 $context->buildViolation('mailing.form.intro_block_invalid')->atPath("introBlocks[{$index}].kind")->addViolation();
                 continue;
             }
 
-            if (in_array($block->kind, ['paragraph', 'split'], true)) {
+            if (in_array($block->kind, ['paragraph', 'split', 'quote', 'list', 'article'], true)) {
                 if ('' === trim(strip_tags($block->text))) {
                     $context->buildViolation('mailing.form.intro_text_required')->atPath("introBlocks[{$index}].text")->addViolation();
                 } else {
@@ -74,6 +74,10 @@ trait MailingIntroBlocksFormTrait
                 if (!$block->imageDecorative && '' === trim($block->imageAlt ?? '')) {
                     $context->buildViolation('mailing.form.intro_alt_required')->atPath("introBlocks[{$index}].imageAlt")->addViolation();
                 }
+            }
+
+            if ('article' === $block->kind && null === $block->articleId) {
+                $context->buildViolation('mailing.form.article_unavailable')->atPath("introBlocks[{$index}].articleId")->addViolation();
             }
 
             if ('split' === $block->kind && !in_array($block->imageSide, ['left', 'right'], true)) {

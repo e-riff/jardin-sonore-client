@@ -29,6 +29,36 @@ final class MailingIntroBlocksTypeTest extends KernelTestCase
         return Kernel::class;
     }
 
+    public function testQuoteAndListBlocksAreAcceptedWithoutImages(): void
+    {
+        self::bootKernel(['environment' => 'test']);
+        $formModel = new CreateMailingCampaignFormModel();
+        $form = self::getContainer()->get(FormFactoryInterface::class)->create(CreateMailingCampaignType::class, $formModel, ['csrf_protection' => false]);
+        $form->submit([
+            'campaignType' => 'newsletter', 'internalTitle' => 'Campagne', 'emailSubject' => 'Sujet', 'publicTitle' => 'Titre',
+            'introBlocks' => [
+                ['id' => 'quote', 'kind' => 'quote', 'text' => 'Écouter', 'attribution' => 'Auteur'],
+                ['id' => 'list', 'kind' => 'list', 'text' => 'Premier<br>Second', 'ordered' => '1'],
+            ],
+        ]);
+        self::assertTrue($form->isValid(), (string) $form->getErrors(true));
+        self::assertSame('Auteur', $formModel->introBlocks[0]->toInput()->attribution);
+        self::assertTrue($formModel->introBlocks[1]->toInput()->ordered);
+    }
+
+    public function testArticleRequiresAPublishedSelection(): void
+    {
+        self::bootKernel(['environment' => 'test']);
+        $formModel = new CreateMailingCampaignFormModel();
+        $form = self::getContainer()->get(FormFactoryInterface::class)->create(CreateMailingCampaignType::class, $formModel, ['csrf_protection' => false]);
+        $form->submit([
+            'campaignType' => 'newsletter', 'internalTitle' => 'Campagne', 'emailSubject' => 'Sujet', 'publicTitle' => 'Titre',
+            'introBlocks' => [['id' => 'article', 'kind' => 'article', 'text' => 'Introduction', 'articleId' => '2147483647']],
+        ]);
+        self::assertFalse($form->isValid());
+        self::assertGreaterThan(0, count($form->get('introBlocks')->get('0')->get('articleId')->getErrors(true)));
+    }
+
     public function testSectionImageWithoutFileIsAFormError(): void
     {
         self::bootKernel(['environment' => 'test']);

@@ -22,11 +22,11 @@ final class MailingSectionFormModel
         $seenIds = [];
         foreach ($this->blocks as $index => $block) {
             if (1 !== preg_match('/^[a-zA-Z0-9-]{1,64}$/', $block->id) || isset($seenIds[$block->id])
-                || !in_array($block->kind, ['paragraph', 'image', 'split'], true)) {
+                || !in_array($block->kind, ['paragraph', 'image', 'split', 'quote', 'list', 'article'], true)) {
                 $context->buildViolation('mailing.form.intro_block_invalid')->atPath("blocks[{$index}]")->addViolation();
             }
             $seenIds[$block->id] = true;
-            if (in_array($block->kind, ['paragraph', 'split'], true) && '' === trim(strip_tags($block->text))) {
+            if (in_array($block->kind, ['paragraph', 'split', 'quote', 'list', 'article'], true) && '' === trim(strip_tags($block->text))) {
                 $context->buildViolation('mailing.form.intro_text_required')->atPath("blocks[{$index}].text")->addViolation();
             }
             if (in_array($block->kind, ['image', 'split'], true)) {
@@ -37,6 +37,10 @@ final class MailingSectionFormModel
                     $context->buildViolation('mailing.form.intro_alt_required')->atPath("blocks[{$index}].imageAlt")->addViolation();
                 }
             }
+            if ('article' === $block->kind && null === $block->articleId) {
+                $context->buildViolation('mailing.form.article_unavailable')->atPath("blocks[{$index}].articleId")->addViolation();
+            }
+
             if ('split' === $block->kind && !in_array($block->imageSide, ['left', 'right'], true)) {
                 $context->buildViolation('mailing.form.intro_block_invalid')->atPath("blocks[{$index}].imageSide")->addViolation();
             }

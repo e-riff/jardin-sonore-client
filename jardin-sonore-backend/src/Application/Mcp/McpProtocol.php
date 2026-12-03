@@ -4,13 +4,15 @@ declare(strict_types=1);
 
 namespace App\Application\Mcp;
 
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+
 final class McpProtocol
 {
     public const string PROTOCOL_VERSION = '2025-06-18';
 
     private const array SUPPORTED_PROTOCOL_VERSIONS = ['2025-03-26', self::PROTOCOL_VERSION];
 
-    public function __construct(private readonly ReadToolRegistry $toolRegistry, private readonly WriteToolRegistry $writeToolRegistry)
+    public function __construct(private readonly ReadToolRegistry $toolRegistry, private readonly WriteToolRegistry $writeToolRegistry, private readonly ?ArticleToolRegistry $articleToolRegistry = null, #[Autowire('%app.mcp.write_enabled%')] private readonly bool $writeEnabled = false, #[Autowire('%env(bool:MCP_ARTICLE_WRITE_ENABLED)%')] private readonly bool $articleWriteEnabled = false)
     {
     }
 
@@ -59,7 +61,7 @@ final class McpProtocol
         }
 
         if ('tools/list' === $method) {
-            return ['jsonrpc' => '2.0', 'id' => $id, 'result' => ['tools' => [...$this->toolRegistry->definitions(), ...$this->writeToolRegistry->definitions()]]];
+            return ['jsonrpc' => '2.0', 'id' => $id, 'result' => ['tools' => [...$this->toolRegistry->definitions(), ...$this->writeToolRegistry->definitions(), ...($this->articleToolRegistry?->definitions(false) ?? []), ...($this->articleToolRegistry?->definitions(true) ?? [])]]];
         }
 
         if ('prompts/list' === $method) {
@@ -75,6 +77,16 @@ final class McpProtocol
             $arguments = $params['arguments'] ?? [];
             if (!is_string($name) || !is_array($arguments) || ([] !== $arguments && array_is_list($arguments))) {
                 return $this->error($id, -32602, 'Invalid params');
+            }
+
+            $articleWriteNames = array_column($this->articleToolRegistry?->definitions(true) ?? [], 'name');
+            $articleNames = [...array_column($this->articleToolRegistry?->definitions(false) ?? [], 'name'), ...$articleWriteNames];
+            if (in_array($name, $articleNames, true)) {
+                $result = in_array($name, $articleWriteNames, true) && (!$this->writeEnabled || !$this->articleWriteEnabled)
+                    ? ['content' => [['type' => 'text', 'text' => 'Write tools are disabled.']], 'isError' => true]
+                    : $this->articleToolRegistry->call($name, $arguments);
+
+                return ['jsonrpc' => '2.0', 'id' => $id, 'result' => $result];
             }
 
             $writeNames = array_column($this->writeToolRegistry->definitions(), 'name');

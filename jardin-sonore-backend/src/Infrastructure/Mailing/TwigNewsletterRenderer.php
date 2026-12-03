@@ -8,7 +8,9 @@ use App\Application\Mailing\NewsletterRendererInterface;
 use App\Application\Mailing\RenderedNewsletter;
 use App\Domain\Model\Mailing\MailingCampaign;
 use App\Domain\Model\Mailing\MailingCampaignContent;
+use App\Domain\Model\Mailing\MailingCampaignStatus;
 use App\Domain\Model\Mailing\MailingCampaignType;
+use App\Domain\Repository\ArticleRepositoryInterface;
 use InvalidArgumentException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Twig\Environment;
@@ -23,6 +25,7 @@ final readonly class TwigNewsletterRenderer implements NewsletterRendererInterfa
         private UrlGeneratorInterface $urlGenerator,
         private NewsletterMainTextFormatter $newsletterMainTextFormatter,
         private NewsletterRichTextFormatter $newsletterRichTextFormatter,
+        private ?ArticleRepositoryInterface $articleRepository = null,
     ) {
     }
 
@@ -32,7 +35,7 @@ final readonly class TwigNewsletterRenderer implements NewsletterRendererInterfa
         $activeRecommendations = $mailingCampaign->getVisibleRecommendations();
         $heroImagePath = $mailingCampaign->getBannerImagePath() ?? self::DEFAULT_BANNER_IMAGE_PATH;
         $formattedMainText = $this->newsletterMainTextFormatter->format($mailingCampaign->getMainText());
-        $introBlocks = $this->formatIntroBlocks($mailingCampaign->getIntroBlocks());
+        $introBlocks = $this->formatIntroBlocks($mailingCampaign->getIntroBlocks(), MailingCampaignStatus::DELIVERY_SENT === $mailingCampaign->getStatus());
         $introText = null === $introBlocks
             ? $formattedMainText->text
             : implode("\n\n", array_values(array_filter(array_column($introBlocks, 'textPlain'))));
@@ -48,7 +51,7 @@ final readonly class TwigNewsletterRenderer implements NewsletterRendererInterfa
                 ? MailingCampaignContent::OUTREACH_SECTIONS : MailingCampaignContent::NEWSLETTER_SECTIONS;
             foreach ($sectionKeys as $sectionKey) {
                 if ('recommendations' !== $sectionKey && $structuredContent->isSectionEnabled($sectionKey)) {
-                    $visibleSections[$sectionKey] = $this->formatIntroBlocks($structuredContent->getBlocks($sectionKey)) ?? [];
+                    $visibleSections[$sectionKey] = $this->formatIntroBlocks($structuredContent->getBlocks($sectionKey), MailingCampaignStatus::DELIVERY_SENT === $mailingCampaign->getStatus()) ?? [];
                 }
             }
             $visibleBlocks = [];
@@ -104,18 +107,43 @@ final readonly class TwigNewsletterRenderer implements NewsletterRendererInterfa
      *
      * @return list<array<string, mixed>>|null
      */
-    private function formatIntroBlocks(?array $blocks): ?array
+    private function formatIntroBlocks(?array $blocks, bool $preserveSnapshot = false): ?array
     {
         if (null === $blocks) {
             return null;
         }
 
-        return array_map(function (array $block): array {
-            $formattedText = $this->newsletterRichTextFormatter->format((string) ($block['text'] ?? ''));
+        return array_map(function (array $block) use ($preserveSnapshot): array {
+            $text = (string) ($block['text'] ?? '');
+            if ('list' === $block['kind']) {
+                $text = preg_replace('~</(?:p|div|li)>~i', '<br>', $text) ?? $text;
+            }
+            $formattedText = $this->newsletterRichTextFormatter->format($text);
+
+            if ('article' === $block['kind']) {
+                $article = $this->articleRepository?->getById((int) $block['articleId']);
+                $block['articleAvailable'] = $preserveSnapshot || (null !== $article && $article->published);
+                $plain = $formattedText->text;
+                if ($block['articleAvailable']) {
+                    $plain .= "\n\n" . $block['articleTitle'] . "\n" . $block['articleUrl'];
+                }
+            } elseif ('quote' === $block['kind']) {
+                $plain = $formattedText->text . (empty($block['attribution']) ? '' : "\n— " . $block['attribution']);
+            } elseif ('list' === $block['kind']) {
+                $items = array_values(array_filter(preg_split('~<br\s*/?>~i', $formattedText->html) ?: [], static fn (string $item): bool => '' !== trim(strip_tags($item))));
+                $block['itemsHtml'] = array_map(fn (string $item): string => $this->newsletterRichTextFormatter->format($item)->html, $items);
+                $plainItems = [];
+                foreach ($items as $index => $item) {
+                    $plainItems[] = (($block['ordered'] ?? false) ? ($index + 1) . '. ' : '• ') . $this->newsletterRichTextFormatter->format($item)->text;
+                }
+                $plain = implode("\n", $plainItems);
+            } else {
+                $plain = $formattedText->text;
+            }
 
             return array_merge($block, [
                 'textHtml' => $formattedText->html,
-                'textPlain' => $formattedText->text,
+                'textPlain' => $plain,
             ]);
         }, $blocks);
     }
@@ -124,7 +152,7 @@ final readonly class TwigNewsletterRenderer implements NewsletterRendererInterfa
     private function firstBlockPreheader(array $blocks): string
     {
         foreach ($blocks as $block) {
-            if (in_array($block['kind'], ['paragraph', 'split'], true)) {
+            if (in_array($block['kind'], ['paragraph', 'split', 'quote', 'list', 'article'], true)) {
                 $text = (string) $block['textPlain'];
 
                 return trim(preg_replace('/\s+/', ' ', $text) ?? $text);

@@ -184,18 +184,19 @@ final readonly class WriteToolRegistry
             ],
             [
                 'name' => 'create_mailing_draft',
-                'description' => 'After explicit confirmation in the client, create a mailing campaign draft. Supply a stable requestId so retries return the same draft. Search or create reusable catalog recommendations separately, then attach them with add_catalog_recommendation_to_mailing. Never sends, schedules, or test-sends a mailing.',
+                'description' => 'After explicit confirmation in the client, create a mailing campaign draft. Explicitly choose campaignType newsletter or outreach. Supply required requestId, campaignType, internalTitle, emailSubject and publicTitle, plus content via structuredContent (preferred), introBlocks or mainText. Newsletter sections are editorial, monthly_idea, jardin_sonore and recommendations; outreach sections are proposal, approach and recommendations. Do not mix section families. Rich HTML supports strong/em/br, HTTP(S) links and only the three documented text colors; use dedicated blocks for images, quotes, lists and published article references. New newsletters require the configured reserved newsletter audience mask. Supply a stable requestId so retries return the same draft. Search or create reusable catalog recommendations separately, then attach them with add_catalog_recommendation_to_mailing. Never sends, schedules, or test-sends a mailing.',
                 'inputSchema' => ['type' => 'object', 'properties' => [
                     'requestId' => ['type' => 'string', 'minLength' => 1, 'maxLength' => 100],
                     'internalTitle' => ['type' => 'string', 'minLength' => 1, 'maxLength' => 255],
                     'emailSubject' => ['type' => 'string', 'minLength' => 1, 'maxLength' => 255],
                     'publicTitle' => ['type' => 'string', 'minLength' => 1, 'maxLength' => 255],
+                    'mainText' => ['type' => 'string', 'minLength' => 1, 'maxLength' => 20000],
                     'preheader' => ['type' => ['string', 'null'], 'maxLength' => 255],
                     'subtitle' => ['type' => ['string', 'null'], 'maxLength' => 255],
                     'outreachExclusionWeeks' => ['type' => 'integer', 'minimum' => 0, 'maximum' => 520],
                     'campaignType' => ['type' => 'string', 'enum' => ['newsletter', 'outreach']],
-                    'structuredContent' => ['type' => 'object', 'properties' => ['version' => ['const' => 1], 'sections' => ['type' => 'object']], 'required' => ['version', 'sections'], 'additionalProperties' => false],
-                    'introBlocks' => ['type' => 'array', 'maxItems' => 20, 'items' => ['type' => 'object', 'properties' => ['id' => ['type' => 'string', 'maxLength' => 64], 'kind' => ['const' => 'paragraph'], 'text' => ['type' => 'string', 'minLength' => 1, 'maxLength' => 10000]], 'required' => ['id', 'kind', 'text'], 'additionalProperties' => false]],
+                    'structuredContent' => $this->mailingContentSchema(),
+                    'introBlocks' => $this->mailingBlocksSchema(),
                     'callToActionLabel' => ['type' => ['string', 'null'], 'maxLength' => 255],
                     'callToActionUrl' => ['type' => ['string', 'null'], 'maxLength' => 2048],
                     'audienceMaskUuid' => ['type' => 'string', 'format' => 'uuid'],
@@ -204,7 +205,7 @@ final readonly class WriteToolRegistry
             ],
             [
                 'name' => 'update_mailing_draft',
-                'description' => 'After explicit confirmation in the client, update a mailing by exact UUID and current revision from get_mailing_campaign. Only campaigns whose delivery has not started can be edited. Omitted mailing fields stay unchanged. The recommendations array is the complete ordered set of existing campaign copies: keep their recommendationUuid values to edit or reorder; omit one to detach it. Add a catalog recommendation with the separate attach tool. Never sends, schedules, or test-sends a mailing.',
+                'description' => 'After explicit confirmation in the client, update a mailing by exact UUID and current revision from get_mailing_campaign. Only campaigns whose delivery has not started can be edited. Omitted mailing fields and structured sections stay unchanged. Every supplied section requires enabled and the full ordered blocks array; stable block IDs preserve omitted block fields, and existing block kinds cannot change. Retain every existing image/split block. For structured campaigns edit structuredContent, never mainText or introBlocks. Read the current campaignType and keep its corresponding section names. Read published article IDs with search_articles before attaching; article references are resolved again on edit. The recommendations array is the complete ordered set of existing campaign copies: keep their recommendationUuid values to edit or reorder; omit one to detach it. Add a catalog recommendation with the separate attach tool. Never sends, schedules, or test-sends a mailing.',
                 'inputSchema' => ['type' => 'object', 'properties' => [
                     'campaignUuid' => ['type' => 'string', 'format' => 'uuid'],
                     'revision' => ['type' => 'string', 'minLength' => 64, 'maxLength' => 64],
@@ -216,8 +217,8 @@ final readonly class WriteToolRegistry
                     'mainText' => ['type' => 'string', 'minLength' => 1, 'maxLength' => 20000],
                     'outreachExclusionWeeks' => ['type' => 'integer', 'minimum' => 0, 'maximum' => 520],
                     'campaignType' => ['type' => 'string', 'enum' => ['newsletter', 'outreach']],
-                    'structuredContent' => ['type' => 'object', 'properties' => ['version' => ['const' => 1], 'sections' => ['type' => 'object']], 'required' => ['version', 'sections'], 'additionalProperties' => false],
-                    'introBlocks' => ['type' => 'array', 'maxItems' => 20, 'items' => ['type' => 'object', 'properties' => ['id' => ['type' => 'string', 'maxLength' => 64], 'kind' => ['enum' => ['paragraph', 'image', 'split']], 'text' => ['type' => 'string', 'maxLength' => 10000], 'imagePath' => ['type' => 'string'], 'imageAlt' => ['type' => 'string'], 'imageDecorative' => ['type' => 'boolean'], 'imageSide' => ['enum' => ['left', 'right']]], 'required' => ['id', 'kind'], 'additionalProperties' => false]],
+                    'structuredContent' => $this->mailingContentSchema(),
+                    'introBlocks' => $this->mailingBlocksSchema(),
                     'callToActionLabel' => ['type' => ['string', 'null'], 'maxLength' => 255],
                     'callToActionUrl' => ['type' => ['string', 'null'], 'maxLength' => 2048],
                     'audienceMaskUuid' => ['type' => ['string', 'null'], 'format' => 'uuid'],
@@ -1131,6 +1132,45 @@ final readonly class WriteToolRegistry
         } catch (Throwable) {
             return $this->error('The project schedule operation failed.');
         }
+    }
+
+    /** @return array<string, mixed> */
+    private function mailingBlocksSchema(): array
+    {
+        return ['type' => 'array', 'maxItems' => 20, 'description' => 'Ordered blocks. Each needs a unique stable id and kind. New non-image blocks also need nonempty visible text. Use only properties appropriate to the selected kind. Examples: {"id":"quote-1","kind":"quote","text":"<em>Listen together.</em>","attribution":"Author"}; {"id":"list-1","kind":"list","text":"First idea<br>Second idea","ordered":false}; {"id":"article-1","kind":"article","articleId":12,"text":"Our own introduction to this article.","showCover":false}.', 'items' => [
+            'type' => 'object',
+            'properties' => [
+                'id' => ['type' => 'string', 'pattern' => '^[a-zA-Z0-9-]{1,64}$'],
+                'kind' => ['enum' => ['paragraph', 'image', 'split', 'quote', 'list', 'article']],
+                'text' => ['type' => 'string', 'minLength' => 1, 'maxLength' => 10000, 'description' => 'Required nonempty visible text for every new paragraph, split, quote, list or article block; omit on update to retain existing text. Plain text or rich HTML: <strong>, <em>, <br>, <a href="https://example.org">label</a>, and <span style="color:#A64D43;">text</span>. The only text colors are #A64D43, #692019 and #47664B (equivalent RGB values normalize to these colors). No other CSS, classes, font sizes, background colors or HTML images are retained. Scripts and embedded media are removed; unsupported wrappers are stripped. For lists separate items with <br> or newlines, not ul/ol/li. For article blocks write a personal introduction, not the article body. Image-only blocks forbid text.'],
+                'imageBase64' => ['type' => 'string', 'maxLength' => 6990508, 'description' => 'Only for image/split blocks. Required with filename for a new image; optional on update to replace existing image bytes. Actual JPEG, PNG or WebP, strict Base64 without data: prefix, at most 5 MB decoded. Remote URLs and arbitrary server paths cannot upload an image.'],
+                'filename' => ['type' => 'string', 'minLength' => 1, 'maxLength' => 255],
+                'imagePath' => ['type' => 'string', 'description' => 'Only the unchanged path already attached to this block is accepted.'],
+                'imageAlt' => ['type' => 'string', 'maxLength' => 1000, 'description' => 'Only image/split: meaningful alternative text, required unless imageDecorative is true. Omit on update to retain existing value.'],
+                'imageDecorative' => ['type' => 'boolean', 'description' => 'Only image/split; defaults to false. Set true only when the image conveys no information and can be ignored by screen readers.'],
+                'imageSide' => ['enum' => ['left', 'right'], 'description' => 'Required for a new split block: place the image to the left or right of its rich text.'],
+                'attribution' => ['type' => ['string', 'null'], 'maxLength' => 255, 'description' => 'Only quote: optional plain-text author/source displayed separately from the quotation. Null clears it; omission preserves it on update.'],
+                'ordered' => ['type' => 'boolean', 'description' => 'Only list: true for a numbered list, false for bullets (default). One item per text line or <br>. Omission preserves it on update.'],
+                'articleId' => ['type' => 'integer', 'minimum' => 1, 'description' => 'Only article: required on creation. Use search_articles with state=published to find the exact ID; drafts and withdrawn articles cannot be attached. Server resolves the article title, public link and optional cover, so do not invent snapshot fields.'],
+                'showCover' => ['type' => 'boolean', 'description' => 'Only article: whether to include its existing cover if available. Defaults to true; set false for introduction and article link only. Omission preserves it on update.'],
+                'articleTitle' => ['type' => 'string', 'description' => 'Read-only existing snapshot.'],
+                'articleUrl' => ['type' => 'string', 'description' => 'Read-only existing snapshot.'],
+                'coverImage' => ['type' => ['string', 'null'], 'description' => 'Read-only existing snapshot.'],
+                'coverAlt' => ['type' => ['string', 'null'], 'description' => 'Read-only existing snapshot.'],
+            ],
+            'required' => ['id', 'kind'], 'additionalProperties' => false,
+        ]];
+    }
+
+    /** @return array<string, mixed> */
+    private function mailingContentSchema(): array
+    {
+        $sections = [];
+        foreach (['editorial', 'monthly_idea', 'jardin_sonore', 'proposal', 'approach', 'recommendations'] as $key) {
+            $sections[$key] = ['type' => 'object', 'properties' => ['enabled' => ['type' => 'boolean'], 'blocks' => 'recommendations' === $key ? ['type' => 'array', 'maxItems' => 0] : $this->mailingBlocksSchema()], 'required' => ['enabled', 'blocks'], 'additionalProperties' => false];
+        }
+
+        return ['type' => 'object', 'description' => 'Version 1 structured mailing content. For newsletter use editorial, monthly_idea, jardin_sonore, recommendations; for outreach use proposal, approach, recommendations. Every supplied section requires enabled and blocks. enabled=false hides the section without removing its content. Omitted sections remain unchanged on update. recommendations.blocks must be empty: attach catalog recommendations with the dedicated tool.', 'properties' => ['version' => ['const' => 1], 'sections' => ['type' => 'object', 'properties' => $sections, 'additionalProperties' => false]], 'required' => ['version', 'sections'], 'additionalProperties' => false];
     }
 
     /** @param array<string, mixed> $arguments

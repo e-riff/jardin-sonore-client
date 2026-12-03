@@ -15,7 +15,22 @@
         {% endif %}
     </div>
 
-    {% include 'mailing/_rich_block_editor.html.twig' with {textField:blockForm.text, locked:locked,editorController:'mailing-intro'} only %}
+    <div data-mailing-intro-article-field>
+        <p data-mailing-intro-article-title></p>
+        <button type="button" class="internal-button internal-button--secondary" data-action="mailing-intro#openArticles" {{ locked ? 'disabled' : '' }}>{{ 'mailing.form.article_selection'|trans({}, 'mailing') }}</button>
+        <dialog class="internal-form-dialog" data-mailing-intro-article-dialog data-action="click->mailing-intro#closeArticleBackdrop keydown.esc->mailing-intro#closeArticles">
+            <div class="internal-form-dialog__panel internal-form">
+                <h3>{{ 'mailing.form.article_selection'|trans({}, 'mailing') }}</h3>
+                <label>{{ 'mailing.form.article_search'|trans({}, 'mailing') }}<input type="search" data-action="input->mailing-intro#searchArticles"></label>
+                {{ form_row(blockForm.articleId, {attr: {size: 8, 'data-action': 'change->mailing-intro#selectArticle'}}) }}
+                <button type="button" class="internal-button internal-button--secondary" data-action="mailing-intro#closeArticles">{{ 'mailing.form.article_done'|trans({}, 'mailing') }}</button>
+            </div>
+        </dialog>
+        {{ form_row(blockForm.showCover) }}
+    </div>
+    <div data-mailing-intro-quote-field>{{ form_row(blockForm.attribution) }}</div>
+    <div data-mailing-intro-list-field>{{ form_row(blockForm.ordered) }}</div>
+    {% include 'mailing/_rich_block_editor.html.twig'  with {textField:blockForm.text, locked:locked,editorController:'mailing-intro'} only %}
     <div data-mailing-intro-image-field>
         {% if blockForm.vars.data and blockForm.vars.data.imagePath %}
             <img class="mailing-intro-block__preview" src="{{ asset(blockForm.vars.data.imagePath) }}" alt="">

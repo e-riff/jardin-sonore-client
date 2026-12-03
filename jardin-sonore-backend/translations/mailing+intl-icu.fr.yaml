@@ -639,3 +639,15 @@ mailing.audience.mask.configure_required: Configurez le masque réservé à la n
 
 mailing.audience.mask.confirm_apply: Vérifier le changement d’audience
 mailing.audience.mask.before_after: 'Avant : {before} adresses · Après : {after} adresses. Aucun envoi ne sera déclenché.'
+
+mailing.form.intro_quote: Citation
+mailing.form.intro_list: Liste
+mailing.form.intro_article: Article
+mailing.form.article_selection: Choisir un article publié
+mailing.form.article_search: Rechercher un article
+mailing.form.article_done: Terminer
+mailing.form.show_cover: Afficher la couverture
+mailing.form.attribution: Auteur de la citation
+mailing.form.ordered: Liste numérotée
+mailing.form.article_unavailable: Cet article n’est plus publié. Choisissez un autre article.
+mailing.form.article_read: Lire l’article

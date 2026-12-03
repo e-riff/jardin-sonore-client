@@ -1,5 +1,7 @@
 # Brouillons et notifications personnelles MCP
 
+Pour les articles, les blocs des newsletters/démarchages, les images et les couleurs HTML autorisées, consulter le [guide éditorial MCP](mcp-editorial-tools.md).
+
 ## Retrouver et modifier un brouillon
 
 1. Appeler `search_mail_drafts` avec éventuellement `query` et `limit` (1 à 25).
