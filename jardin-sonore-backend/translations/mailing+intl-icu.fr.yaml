@@ -662,3 +662,5 @@ mailing.audience.form.copy_municipalities: Copier les communes et codes postaux
 mailing.audience.form.copy_success: Communes copiées dans le presse-papiers.
 mailing.audience.form.copy_empty: Aucune commune sélectionnée.
 mailing.audience.form.copy_failed: Copie impossible. Vérifiez l’autorisation du presse-papiers dans votre navigateur.
+
+mailing.audience.mask.delete_reserved_disabled: Ce masque est réservé aux newsletters et ne peut pas être supprimé.
