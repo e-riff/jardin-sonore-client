@@ -8242,3 +8242,5 @@ a.session-composer-overlay__item {
 .internal-table .audience-mask-row--newsletter { background: rgba(76, 110, 80, .055); }
 .audience-mask-newsletter-dot { display: inline-block; width: .55rem; height: .55rem; margin-right: .4rem; border-radius: 50%; background: #4c6e50; vertical-align: middle; }
 .audience-mask-newsletter-dot:focus-visible { outline: 2px solid #4c6e50; outline-offset: 3px; }
+
+.audience-mask-actions .internal-icon-button:disabled { background: #f0f0f0; border-color: #e2e2e2; color: #b8b8b8; opacity: .65; pointer-events: none; }
