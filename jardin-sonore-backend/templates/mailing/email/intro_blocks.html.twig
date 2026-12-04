@@ -7,12 +7,16 @@
         {% set listTag = block.ordered|default(false) ? 'ol' : 'ul' %}
         <{{ listTag }} style="margin:0 0 24px;padding-left:24px;color:#554240;font-size:16px;line-height:28px;">{% for item in block.itemsHtml %}<li>{{ item|raw }}</li>{% endfor %}</{{ listTag }}>
     {% elseif block.kind == 'article' %}
-        <div style="margin:0 0 24px;color:#554240;font-size:16px;line-height:28px;">
-            {% if block.articleAvailable and block.showCover and block.coverImage %}<img src="{{ block.coverImage }}" alt="{{ block.coverAlt|default('') }}" width="544" style="display:block;width:100%;max-width:544px;height:auto;margin-bottom:16px;">{% endif %}
-            <h3 style="font-size:21px;line-height:28px;">{{ block.articleTitle }}</h3>
-            <p>{{ block.textHtml|raw }}</p>
-            {% if block.articleAvailable %}<p><a href="{{ block.articleUrl }}" style="color:#a64d43;">{{ 'mailing.form.article_read'|trans({}, 'mailing') }}</a></p>{% endif %}
-        </div>
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#f8f3f0" style="margin:0 0 24px; background-color:#f8f3f0; border:1px solid #eadfd7; border-left:4px solid #a64d43;">
+            <tr>
+                <td style="padding:20px 22px; color:#554240; font-size:16px; line-height:28px;">
+                    {% if block.articleAvailable and block.showCover and block.coverImage %}<img src="{{ block.coverImage }}" alt="{{ block.coverAlt|default('') }}" width="500" style="display:block;width:100%;max-width:500px;height:auto;margin:0 0 16px;">{% endif %}
+                    <h3 style="margin:0 0 12px; color:#692019; font-size:21px; line-height:28px;">{{ block.articleTitle }}</h3>
+                    <p style="margin:0 0 12px;">{{ block.textHtml|raw }}</p>
+                    {% if block.articleAvailable %}<p style="margin:0;"><a href="{{ block.articleUrl }}" style="color:#a64d43; font-weight:bold;">{{ 'mailing.form.article_read'|trans({}, 'mailing') }} →</a></p>{% endif %}
+                </td>
+            </tr>
+        </table>
     {% elseif block.kind == 'image' %}
         <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 20px 0;">
             <tr>

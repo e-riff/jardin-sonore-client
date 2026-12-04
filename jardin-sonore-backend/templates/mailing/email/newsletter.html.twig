@@ -3,6 +3,13 @@
 {% block mailing_content %}
     {% for sectionKey, sectionBlocks in visibleSections %}
         {% if sectionBlocks is not empty %}
+            {% if sectionKey != 'editorial' %}
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:28px 0 24px;">
+                    <tr>
+                        <td height="1" bgcolor="#d8c6ba" style="height:1px; font-size:0; line-height:0;">&nbsp;</td>
+                    </tr>
+                </table>
+            {% endif %}
             <h3 style="margin:0 0 16px; color:#692019; font-size:22px;">{{ ('mailing.sections.' ~ sectionKey)|trans({}, 'mailing') }}</h3>
             {% include 'mailing/email/intro_blocks.html.twig' with { blocks: sectionBlocks } only %}
         {% endif %}
