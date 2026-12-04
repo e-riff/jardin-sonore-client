@@ -56,7 +56,7 @@ final class MailingAudience
     use ComponentWithFormTrait;
     use DefaultActionTrait;
 
-    private const int MAP_MUNICIPALITY_SHAPE_LIMIT = 160;
+    private const int MAP_MUNICIPALITY_SHAPE_LIMIT = 200;
 
     #[LiveProp]
     public string $campaignUuid = '';

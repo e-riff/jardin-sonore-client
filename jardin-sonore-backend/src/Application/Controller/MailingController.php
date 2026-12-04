@@ -181,7 +181,7 @@ final class MailingController extends AbstractController
     ): JsonResponse {
         $payload = json_decode($request->getContent(), true);
         $inseeCodes = $this->normalizeStringList($payload['municipalityInseeCodes'] ?? []);
-        $shapeLimit = 160;
+        $shapeLimit = 200;
         $count = count($inseeCodes);
         $shapes = [];
         $points = [];
