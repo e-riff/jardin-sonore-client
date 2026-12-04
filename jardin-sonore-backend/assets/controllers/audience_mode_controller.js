@@ -1,7 +1,7 @@
 import { Controller } from '@hotwired/stimulus';
 
 export default class extends Controller {
-    static targets = ['radiusPanel', 'polygonTools', 'status'];
+    static targets = ['radiusPanel', 'polygonTools', 'status', 'copyStatus'];
     static values = {
         geographicModeId: String,
         geographicModeName: String,
@@ -158,6 +158,31 @@ export default class extends Controller {
         });
 
         this.dispatchFormInput(municipalitySelectElement);
+    }
+
+    async copyMunicipalities() {
+        const municipalitySelectElement = this.municipalitySelectElement();
+        const labels = [];
+
+        if (municipalitySelectElement instanceof HTMLSelectElement) {
+            for (const optionElement of municipalitySelectElement.selectedOptions) {
+                if (optionElement.value && optionElement.textContent.trim()) {
+                    labels.push(optionElement.textContent.trim());
+                }
+            }
+        }
+
+        if (labels.length === 0) {
+            this.copyStatusTarget.textContent = this.message('copy_empty');
+            return;
+        }
+
+        try {
+            await navigator.clipboard.writeText(labels.join('\n'));
+            this.copyStatusTarget.textContent = this.message('copy_success');
+        } catch {
+            this.copyStatusTarget.textContent = this.message('copy_failed');
+        }
     }
 
     clearMunicipalities() {

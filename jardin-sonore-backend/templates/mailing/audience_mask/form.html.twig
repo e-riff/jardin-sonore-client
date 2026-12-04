@@ -1,6 +1,6 @@
 {% extends 'internal/base.html.twig' %}
 
-{% set title = (audienceMask ? 'mailing.audience.mask.editor.edit_title' : 'mailing.audience.mask.editor.new_title')|trans({}, 'mailing') %}
+{% set title = (audienceMask ? 'mailing.audience.mask.editor.edit_title' : 'mailing.audience.mask.editor.new_title')|trans(audienceMask ? {name: audienceMask.name} : {}, 'mailing') %}
 
 {% block internal_body %}
     {% include 'components/_internal_back_button.html.twig' with { href: path('mailing_audience_mask_index'), label: 'mailing.audience.mask.editor.back'|trans({}, 'mailing') } only %}

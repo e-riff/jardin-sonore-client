@@ -345,7 +345,7 @@ mailing:
       editor:
         create: "Nouveau masque"
         new_title: "Créer un masque d’audience"
-        edit_title: "Modifier le masque d’audience"
+        edit_title: 'Modifier "{name}"'
         description: "Choisissez les communes et les autres critères. Les campagnes déjà ciblées gardent leur propre copie."
         back: "Retour aux masques"
         save: "Enregistrer le masque"
@@ -658,3 +658,7 @@ mailing.audience.mask.details.municipalities: Communes
 mailing.audience.mask.details.filters: Filtres
 mailing.audience.mask.details.empty: Aucun
 mailing.flash.audience_mask_duplicated: Le masque a été dupliqué.
+mailing.audience.form.copy_municipalities: Copier les communes et codes postaux
+mailing.audience.form.copy_success: Communes copiées dans le presse-papiers.
+mailing.audience.form.copy_empty: Aucune commune sélectionnée.
+mailing.audience.form.copy_failed: Copie impossible. Vérifiez l’autorisation du presse-papiers dans votre navigateur.

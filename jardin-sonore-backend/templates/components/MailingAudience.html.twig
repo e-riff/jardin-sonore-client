@@ -10,6 +10,9 @@
         longitude_field_id: form.radiusOriginCustomLongitude.vars.id,
         apply_radius_url: path('mailing_audience_municipalities_in_radius'),
         messages_json: {
+            copy_success: 'mailing.audience.form.copy_success'|trans({}, 'mailing'),
+            copy_empty: 'mailing.audience.form.copy_empty'|trans({}, 'mailing'),
+            copy_failed: 'mailing.audience.form.copy_failed'|trans({}, 'mailing'),
             tool_missing_selection: 'mailing.audience.tool.status.missing_selection'|trans({}, 'mailing'),
             tool_loading: 'mailing.audience.tool.status.loading'|trans({}, 'mailing'),
             tool_applied: 'mailing.audience.tool.status.applied'|trans({}, 'mailing')
@@ -114,11 +117,18 @@
 
             <div>
                 {{ form_row(form.municipalityInseeCodes) }}
+                <div class="mailing-audience__map-actions">
+                <button type="button" class="internal-button internal-button--secondary internal-button--compact" data-action="audience-mode#copyMunicipalities">
+                    {% include 'commercial/project/_icon.html.twig' with {name: 'copy'} only %}
+                    {{ 'mailing.audience.form.copy_municipalities'|trans({}, 'mailing') }}
+                </button>
                 {% if not locked %}
                     <button type="button" class="internal-button internal-button--secondary internal-button--compact" data-action="audience-mode#clearMunicipalities">
                         {{ 'mailing.audience.form.clear_municipalities'|trans({}, 'mailing') }}
                     </button>
                 {% endif %}
+                </div>
+                <p role="status" aria-live="polite" data-audience-mode-target="copyStatus"></p>
             </div>
 
             <div>
