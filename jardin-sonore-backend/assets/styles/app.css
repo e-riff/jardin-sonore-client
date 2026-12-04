@@ -8229,3 +8229,12 @@ a.session-composer-overlay__item {
 .article-detail .internal-page-heading { align-items:flex-start; flex-wrap:wrap; }
 .article-detail .article-actions { justify-content:flex-start; }
 .article-detail .article-actions .internal-button { min-height:40px; padding:.65rem 1rem; font-size:.8rem; }
+
+.audience-mask-disclosure { min-width: 10rem; }
+.audience-mask-disclosure + .audience-mask-disclosure { margin-top: .5rem; }
+.audience-mask-disclosure summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; cursor: pointer; list-style: none; font-weight: 600; }
+.audience-mask-disclosure summary::-webkit-details-marker { display: none; }
+.audience-mask-disclosure[open] > summary svg { transform: rotate(180deg); }
+.audience-mask-disclosure ul { max-height: 18rem; overflow-y: auto; padding-left: 1.25rem; }
+.audience-mask-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .5rem; }
+.audience-mask-actions form { margin: 0; }

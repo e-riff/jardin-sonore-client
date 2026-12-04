@@ -651,3 +651,10 @@ mailing.form.attribution: Auteur de la citation
 mailing.form.ordered: Liste numérotée
 mailing.form.article_unavailable: Cet article n’est plus publié. Choisissez un autre article.
 mailing.form.article_read: Lire l’article
+
+mailing.audience.mask.duplicate: Dupliquer le masque
+mailing.audience.mask.copy_name: '{name} (copie)'
+mailing.audience.mask.details.municipalities: Communes
+mailing.audience.mask.details.filters: Filtres
+mailing.audience.mask.details.empty: Aucun
+mailing.flash.audience_mask_duplicated: Le masque a été dupliqué.

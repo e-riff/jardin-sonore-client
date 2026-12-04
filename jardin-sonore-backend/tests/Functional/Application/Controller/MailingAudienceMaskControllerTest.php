@@ -22,6 +22,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpKernel\KernelInterface;
+use Symfony\Component\Uid\Uuid;
 
 final class MailingAudienceMaskControllerTest extends WebTestCase
 {
@@ -127,6 +128,47 @@ final class MailingAudienceMaskControllerTest extends WebTestCase
         $client->request('GET', '/mailing/audience-masks/' . $mailingAudienceMask->getUuid()->toRfc4122() . '/edit');
         self::assertResponseIsSuccessful();
         self::assertStringContainsString('Masque de recette', (string) $client->getResponse()->getContent());
+    }
+
+    public function testDuplicationCopiesCriteriaWithoutNewsletterReservation(): void
+    {
+        $client = static::createClient();
+        $client->disableReboot();
+        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $entityManager->getConnection()->beginTransaction();
+        try {
+            $adminUserEntity = (new AdminUserEntity())->setEmail('mask-copy-' . bin2hex(random_bytes(5)) . '@example.test')->setPassword('unused');
+            $entityManager->persist($adminUserEntity);
+            $entityManager->flush();
+            $client->loginUser($adminUserEntity);
+            $mailingAudienceMask = new MailingAudienceMask('Original duplication ' . bin2hex(random_bytes(5)), new NewsletterAudienceFilter(departmentCodes: ['42']), ['42218']);
+            $mailingAudienceMask->reserveForNewsletter();
+            static::getContainer()->get(MailingAudienceMaskRepositoryInterface::class)->save($mailingAudienceMask);
+            $duplicateUrl = '/mailing/audience-masks/' . $mailingAudienceMask->getUuid()->toRfc4122() . '/duplicate';
+
+            $client->request('POST', $duplicateUrl, ['_token' => 'invalid']);
+            self::assertResponseStatusCodeSame(403);
+            $crawler = $client->request('GET', '/mailing/audience-masks?query=' . urlencode($mailingAudienceMask->getName()));
+            self::assertResponseIsSuccessful();
+            self::assertCount(2, $crawler->filterXPath('//details[@class="audience-mask-disclosure"]'));
+            self::assertCount(0, $crawler->filterXPath('//details[@class="audience-mask-disclosure"][@open]'));
+            $client->submit($crawler->filterXPath('//form[@action="' . $duplicateUrl . '"]')->form());
+            self::assertResponseStatusCodeSame(303);
+            $location = $client->getResponse()->headers->get('Location');
+            self::assertNotNull($location);
+            self::assertMatchesRegularExpression('~/mailing/audience-masks/([^/]+)/edit$~', $location);
+            preg_match('~/mailing/audience-masks/([^/]+)/edit$~', $location, $matches);
+            $duplicatedMailingAudienceMask = (static::getContainer()->get(GetMailingAudienceMask::class))(Uuid::fromString($matches[1]));
+            self::assertNotNull($duplicatedMailingAudienceMask);
+            self::assertNotEquals($mailingAudienceMask->getUuid(), $duplicatedMailingAudienceMask->getUuid());
+            self::assertSame($mailingAudienceMask->getName() . ' (copie)', $duplicatedMailingAudienceMask->getName());
+            self::assertEquals($mailingAudienceMask->getAudienceFilter(), $duplicatedMailingAudienceMask->getAudienceFilter());
+            self::assertSame(['42218'], $duplicatedMailingAudienceMask->getMaterializedMunicipalityInseeCodes());
+            self::assertFalse($duplicatedMailingAudienceMask->isNewsletterMask());
+            self::assertTrue((static::getContainer()->get(GetMailingAudienceMask::class))($mailingAudienceMask->getUuid())->isNewsletterMask());
+        } finally {
+            $entityManager->getConnection()->rollBack();
+        }
     }
 
     public function testDeletionRequiresCsrfAndRemovesMaskFromCatalog(): void

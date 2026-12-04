@@ -156,6 +156,33 @@ final class MailingAudienceMaskController extends AbstractController
         ]);
     }
 
+    #[Route('/{maskUuid}/duplicate', name: 'duplicate', methods: ['POST'])]
+    public function duplicate(
+        string $maskUuid,
+        Request $request,
+        GetMailingAudienceMask $getMailingAudienceMask,
+        CreateMailingAudienceMask $createMailingAudienceMask,
+        TranslatorInterface $translator,
+    ): Response {
+        if (!$this->isCsrfTokenValid('mailing_audience_mask_duplicate_' . $maskUuid, $request->request->getString('_token'))) {
+            throw $this->createAccessDeniedException();
+        }
+
+        $mailingAudienceMask = Uuid::isValid($maskUuid) ? $getMailingAudienceMask(Uuid::fromString($maskUuid)) : null;
+        if (null === $mailingAudienceMask) {
+            throw $this->createNotFoundException();
+        }
+
+        $duplicatedMailingAudienceMask = $createMailingAudienceMask(new CreateMailingAudienceMaskInput(
+            name: $translator->trans('mailing.audience.mask.copy_name', ['name' => mb_substr($mailingAudienceMask->getName(), 0, 170)], 'mailing'),
+            audienceFilter: $mailingAudienceMask->getAudienceFilter(),
+            materializedMunicipalityInseeCodes: $mailingAudienceMask->getMaterializedMunicipalityInseeCodes(),
+        ));
+        $this->addFlash('success', 'mailing.flash.audience_mask_duplicated');
+
+        return $this->redirectToRoute('mailing_audience_mask_edit', ['maskUuid' => $duplicatedMailingAudienceMask->getUuid()->toRfc4122()], Response::HTTP_SEE_OTHER);
+    }
+
     #[Route('/{maskUuid}/delete', name: 'delete', methods: ['POST'])]
     public function delete(
         string $maskUuid,
