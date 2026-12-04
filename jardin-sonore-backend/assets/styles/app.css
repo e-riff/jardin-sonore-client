@@ -8238,3 +8238,7 @@ a.session-composer-overlay__item {
 .audience-mask-disclosure ul { max-height: 18rem; overflow-y: auto; padding-left: 1.25rem; }
 .audience-mask-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .5rem; }
 .audience-mask-actions form { margin: 0; }
+
+.internal-table .audience-mask-row--newsletter { background: rgba(76, 110, 80, .055); }
+.audience-mask-newsletter-dot { display: inline-block; width: .55rem; height: .55rem; margin-right: .4rem; border-radius: 50%; background: #4c6e50; vertical-align: middle; }
+.audience-mask-newsletter-dot:focus-visible { outline: 2px solid #4c6e50; outline-offset: 3px; }

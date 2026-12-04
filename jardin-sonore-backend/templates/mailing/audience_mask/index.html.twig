@@ -46,8 +46,8 @@
                         </thead>
                         <tbody>
                             {% for audienceMask in audienceMasks %}
-                                <tr class="internal-table__row--clickable" tabindex="0" data-controller="catalog-row" data-catalog-row-url-value="{{ path('mailing_audience_mask_edit', { maskUuid: audienceMask.uuid }) }}" data-action="click->catalog-row#navigate keydown->catalog-row#navigateFromKeyboard" aria-label="{{ 'mailing.audience.mask.editor.open'|trans({ name: audienceMask.name }, 'mailing') }}">
-                                    <td data-table-mobile="primary" data-label="{{ 'mailing.audience.mask.table.name'|trans({}, 'mailing') }}"><strong>{{ audienceMask.name }}</strong></td>
+                                <tr class="internal-table__row--clickable{{ audienceMask.newsletterMask ? ' audience-mask-row--newsletter' : '' }}" tabindex="0" data-controller="catalog-row" data-catalog-row-url-value="{{ path('mailing_audience_mask_edit', { maskUuid: audienceMask.uuid }) }}" data-action="click->catalog-row#navigate keydown->catalog-row#navigateFromKeyboard" aria-label="{{ 'mailing.audience.mask.editor.open'|trans({ name: audienceMask.name }, 'mailing') }}">
+                                    <td data-table-mobile="primary" data-label="{{ 'mailing.audience.mask.table.name'|trans({}, 'mailing') }}">{% if audienceMask.newsletterMask %}<span class="audience-mask-newsletter-dot" tabindex="0" role="img" data-catalog-row-ignore title="{{ 'mailing.audience.mask.newsletter_reserved'|trans({}, 'mailing') }}" aria-label="{{ 'mailing.audience.mask.newsletter_reserved'|trans({}, 'mailing') }}"></span> {% endif %}<strong>{{ audienceMask.name }}</strong></td>
                                     <td data-table-mobile="secondary" data-label="{{ 'mailing.audience.mask.table.municipalities'|trans({}, 'mailing') }}">{{ audienceMask.materializedMunicipalityInseeCodes|length }}</td>
                                     <td data-table-mobile="secondary" data-label="Critères">
                                         {% set details = audienceMaskDetails[audienceMask.uuid.toRfc4122] %}
@@ -66,9 +66,7 @@
                                                 <button class="internal-icon-button" type="submit" title="{{ 'mailing.audience.mask.duplicate'|trans({}, 'mailing') }}" aria-label="{{ 'mailing.audience.mask.duplicate'|trans({}, 'mailing') }}">{% include 'commercial/project/_icon.html.twig' with {name: 'copy'} only %}</button>
                                             </form>
                                             {% if audienceMask.canBeDeleted %}<button type="button" class="internal-icon-button internal-icon-button--danger" title="{{ 'mailing.audience.mask.editor.delete'|trans({}, 'mailing') }}" aria-label="{{ 'mailing.audience.mask.editor.delete'|trans({}, 'mailing') }}" {{ stimulus_action('confirmation-dialog', 'open') }} data-confirmation-dialog-action-value="{{ path('mailing_audience_mask_delete', {maskUuid: audienceMask.uuid}) }}" data-confirmation-dialog-item-value="{{ audienceMask.name }}" data-confirmation-dialog-token-value="{{ csrf_token('mailing_audience_mask_delete_' ~ audienceMask.uuid.toRfc4122) }}">{% include 'commercial/project/_icon.html.twig' with {name: 'trash'} only %}</button>{% endif %}
-                                        {% if audienceMask.newsletterMask %}
-                                            <span class="internal-badge">{{ 'mailing.audience.mask.newsletter_reserved'|trans({}, 'mailing') }}</span>
-                                        {% elseif not audienceMasks|filter(mask => mask.newsletterMask)|length %}
+                                        {% if not audienceMask.newsletterMask and not audienceMasks|filter(mask => mask.newsletterMask)|length %}
                                             <form method="post" action="{{ path('mailing_audience_mask_reserve_newsletter', {maskUuid: audienceMask.uuid}) }}">
                                                 <input type="hidden" name="_token" value="{{ csrf_token('reserve_newsletter_' ~ audienceMask.uuid.toRfc4122) }}">
                                                 <button class="internal-button internal-button--secondary internal-button--compact" type="submit">{{ 'mailing.audience.mask.reserve_newsletter'|trans({}, 'mailing') }}</button>
