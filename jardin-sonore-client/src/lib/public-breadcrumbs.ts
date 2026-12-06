@@ -1,6 +1,6 @@
 import type {Dictionary} from "@/i18n/types";
 
-type BreadcrumbKey = "home" | "earlyChildhood" | "partners";
+type BreadcrumbKey = "home" | "earlyChildhood" | "partners" | "articles";
 
 interface PublicRoute {
     parent: string | null;
@@ -11,6 +11,7 @@ const publicRoutes: Record<string, PublicRoute> = {
     "/": {parent: null, label: "home"},
     "/eveil-musical-creche": {parent: "/", label: "earlyChildhood"},
     "/amis-et-partenaires": {parent: "/", label: "partners"},
+    "/articles": {parent: "/", label: "articles"},
 };
 
 export interface BreadcrumbItem {
@@ -18,7 +19,7 @@ export interface BreadcrumbItem {
     label: string;
 }
 
-export function getPublicBreadcrumbs(pathname: string, labels: Dictionary["breadcrumbs"]): BreadcrumbItem[] {
+export function getPublicBreadcrumbs(pathname: string, labels: Dictionary["breadcrumbs"], currentLabel?: string): BreadcrumbItem[] {
     const items: BreadcrumbItem[] = [];
     const visited = new Set<string>();
     let currentPath: string | null = pathname;
@@ -29,13 +30,17 @@ export function getPublicBreadcrumbs(pathname: string, labels: Dictionary["bread
         }
 
         visited.add(currentPath);
-        const route: PublicRoute | undefined = publicRoutes[currentPath];
+        const isArticleDetail: boolean = currentPath === pathname
+            && /^\/articles\/[^/]+$/.test(pathname)
+            && undefined !== currentLabel;
+        const route: PublicRoute | undefined = publicRoutes[currentPath]
+            ?? (isArticleDetail ? {parent: "/articles", label: "articles"} : undefined);
 
         if (!route) {
             throw new Error(`Unknown public breadcrumb route: ${currentPath}`);
         }
 
-        items.unshift({href: currentPath, label: labels[route.label]});
+        items.unshift({href: currentPath, label: isArticleDetail ? currentLabel ?? labels[route.label] : labels[route.label]});
         currentPath = route.parent;
     }
 

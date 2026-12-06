@@ -9,9 +9,9 @@ function inline(text?: string | null) {
         return match ? <a className="text-primary underline" key={i} href={match[2]}>{match[1]}</a> : part;
     });
 }
-export default function ArticleReading({article}: {article: Article}) {
+export default function ArticleReading({article, hasBreadcrumb = false}: {article: Article; hasBreadcrumb?: boolean}) {
     const authorUrl = "/#intervenant-musical";
-    return <article className="mx-auto max-w-[44rem] px-5 pb-16 pt-28">
+    return <article className={["mx-auto max-w-[44rem] px-5 pb-16", hasBreadcrumb ? "pt-6" : "pt-28"].join(" ")}>
         <h1 className="font-serif text-4xl leading-tight text-primary sm:text-5xl">{article.title}</h1>
         <p className="my-4 font-sans text-sm text-on-surface-variant"><a href={authorUrl}>{article.author}</a> · <time dateTime={article.publishedAt}>{new Date(article.publishedAt).toLocaleDateString("fr-FR")}</time></p>
         <p className="my-8 border-l-2 border-primary/40 pl-5 text-lg leading-relaxed text-on-surface-variant">{article.summary}</p>

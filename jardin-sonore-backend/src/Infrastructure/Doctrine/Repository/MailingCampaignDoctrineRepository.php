@@ -13,6 +13,7 @@ use DateTimeImmutable;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\LockMode;
+use Doctrine\DBAL\ParameterType;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Bridge\Doctrine\Types\UuidType;
 use Symfony\Component\Uid\Uuid;
@@ -31,7 +32,7 @@ final class MailingCampaignDoctrineRepository extends ServiceEntityRepository im
         return 0 < $this->getEntityManager()->getConnection()->executeStatement(
             'UPDATE mailing_campaign SET status = ?, updated_at = ? WHERE uuid = ? AND status IN (?)',
             [$newStatus->value, (new DateTimeImmutable())->format('Y-m-d H:i:s'), $uuid->toBinary(), array_map(static fn (MailingCampaignStatus $status): string => $status->value, $expectedStatuses)],
-            [\Doctrine\DBAL\ParameterType::STRING, \Doctrine\DBAL\ParameterType::STRING, \Doctrine\DBAL\ParameterType::BINARY, ArrayParameterType::STRING],
+            [ParameterType::STRING, ParameterType::STRING, ParameterType::BINARY, ArrayParameterType::STRING],
         );
     }
 
@@ -96,6 +97,23 @@ final class MailingCampaignDoctrineRepository extends ServiceEntityRepository im
             mailingCampaignEntity: $mailingCampaignEntity instanceof MailingCampaignEntity ? $mailingCampaignEntity : null,
         ));
         $this->getEntityManager()->flush();
+    }
+
+    public function synchronizeRecommendationImagePath(Uuid $sourceRecommendationUuid, ?string $imagePath): void
+    {
+        $this->getEntityManager()->getConnection()->createQueryBuilder()
+            ->update('mailing_recommendation')
+            ->set('image_path', ':imagePath')
+            ->where('source_recommendation_uuid = :sourceUuid')
+            ->andWhere('campaign_id IN (SELECT id FROM mailing_campaign WHERE status IN (:editableStatuses))')
+            ->setParameter('imagePath', $imagePath, null === $imagePath ? ParameterType::NULL : ParameterType::STRING)
+            ->setParameter('sourceUuid', $sourceRecommendationUuid->toBinary(), ParameterType::BINARY)
+            ->setParameter('editableStatuses', [
+                MailingCampaignStatus::DRAFT->value,
+                MailingCampaignStatus::READY_FOR_TEST->value,
+                MailingCampaignStatus::TEST_SENT->value,
+            ], ArrayParameterType::STRING)
+            ->executeStatement();
     }
 
     public function claimCompletionSummaryNotification(Uuid $uuid): bool

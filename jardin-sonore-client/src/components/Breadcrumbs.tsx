@@ -6,11 +6,12 @@ import {getSiteUrl} from "@/lib/site-url";
 
 interface BreadcrumbsProps {
     pathname: string;
+    currentLabel?: string;
 }
 
-export default async function Breadcrumbs({pathname}: BreadcrumbsProps): Promise<JSX.Element> {
+export default async function Breadcrumbs({pathname, currentLabel}: BreadcrumbsProps): Promise<JSX.Element> {
     const {breadcrumbs: labels} = await getTranslations();
-    const items = getPublicBreadcrumbs(pathname, labels);
+    const items = getPublicBreadcrumbs(pathname, labels, currentLabel);
     const siteUrl = getSiteUrl();
     const structuredData = {
         "@context": "https://schema.org",

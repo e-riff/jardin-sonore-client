@@ -2,6 +2,7 @@ import type {Metadata} from "next";
 import {readArticle} from "@/lib/articles";
 import {getSiteUrl} from "@/lib/site-url";
 import ArticleReading from "@/components/ArticleReading";
+import Breadcrumbs from "@/components/Breadcrumbs";
 
 type Props = {params: Promise<{slug: string}>};
 export async function generateMetadata({params}: Props): Promise<Metadata> {
@@ -19,6 +20,9 @@ export default async function ArticlePage({params}: Props) {
         dateModified:article.updatedAt, author:{"@type":"Person",name:article.author,url:authorUrl},image:article.coverImage || undefined};
     return <>
         <script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify(schema).replace(/</g,"\\u003c")}}/>
-        <ArticleReading article={article}/>
+        <div className="mx-auto max-w-[44rem] px-5 pt-28">
+            <Breadcrumbs pathname={"/articles/" + article.slug} currentLabel={article.title} />
+        </div>
+        <ArticleReading article={article} hasBreadcrumb />
     </>;
 }

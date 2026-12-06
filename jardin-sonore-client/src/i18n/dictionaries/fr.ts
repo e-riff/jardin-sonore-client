@@ -11,6 +11,7 @@ const fr = {
         home: "Accueil",
         earlyChildhood: "Éveil musical en crèche",
         partners: "Amis et partenaires",
+        articles: "Articles",
     },
     metadata: {
         titleDefault: "Éveil musical crèches & EAJE | Saint-Étienne · Lyon",
