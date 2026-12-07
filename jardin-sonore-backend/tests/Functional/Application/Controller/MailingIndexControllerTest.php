@@ -6,9 +6,11 @@ namespace App\Tests\Functional\Application\Controller;
 
 use App\Application\Mailing\CreateMailingCampaignInput;
 use App\Domain\Model\Mailing\MailingCampaignType;
+use App\Domain\Repository\MailingCampaignRepositoryInterface;
 use App\Infrastructure\Doctrine\Entity\AdminUserEntity;
 use App\Kernel;
 use App\Tests\Fixtures\CreatesMailingWithNewsletterMask;
+use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpKernel\KernelInterface;
@@ -56,5 +58,52 @@ final class MailingIndexControllerTest extends WebTestCase
         $client->request('GET', "/mailing?query={$uniqueWord}&status=delivery_sent");
         self::assertResponseIsSuccessful();
         self::assertStringNotContainsString($campaignUrl, (string) $client->getResponse()->getContent());
+    }
+
+    public function testDeliveryProgressAndLastWaveAppearOnIndexAndSendPage(): void
+    {
+        $client = static::createClient();
+        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $adminUserEntity = (new AdminUserEntity())
+            ->setEmail('mailing-progress-' . bin2hex(random_bytes(5)) . '@example.test')
+            ->setPassword('unused');
+        $entityManager->persist($adminUserEntity);
+        $entityManager->flush();
+        $client->loginUser($adminUserEntity);
+
+        $campaign = ($this->configuredCampaignCreator())(new CreateMailingCampaignInput(
+            campaignType: MailingCampaignType::NEWSLETTER,
+            internalTitle: 'Progress ' . bin2hex(random_bytes(5)),
+            emailSubject: 'Progress subject',
+            publicTitle: 'Progress title',
+            mainText: 'Progress message',
+            subtitle: null,
+            callToActionLabel: null,
+            callToActionUrl: null,
+            bannerImageFile: null,
+        ));
+        $campaign->markDeliverySending();
+        static::getContainer()->get(MailingCampaignRepositoryInterface::class)->save($campaign);
+        $campaignUuid = $campaign->getUuid()->toRfc4122();
+        $connection = static::getContainer()->get(Connection::class);
+        foreach (['sent', 'pending', 'pending'] as $index => $status) {
+            $connection->insert('mailing_delivery_recipient', [
+                'campaign_uuid' => $campaignUuid,
+                'email_address' => "display{$index}-{$campaignUuid}@example.test",
+                'unsubscribe_token' => str_repeat((string) $index, 64),
+                'status' => $status,
+                'queued_at' => '2026-12-07 10:00:00',
+                'updated_at' => '2026-12-07 10:00:00',
+            ]);
+        }
+
+        $client->request('GET', '/mailing?query=' . urlencode($campaign->getInternalTitle()));
+        self::assertResponseIsSuccessful();
+        self::assertStringContainsString('1 / 3 envoyés (33 %)', (string) $client->getResponse()->getContent());
+        self::assertStringContainsString('Dernier lot prévu le', (string) $client->getResponse()->getContent());
+
+        $client->request('GET', "/mailing/{$campaignUuid}/send");
+        self::assertResponseIsSuccessful();
+        self::assertStringContainsString('1 / 3 envoyés (33 %)', (string) $client->getResponse()->getContent());
     }
 }

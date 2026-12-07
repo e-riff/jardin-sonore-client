@@ -38,6 +38,17 @@
         {% if campaign.campaignType and campaign.campaignType.value == 'outreach' %}
             <p>{{ 'mailing.outreach.excluded'|trans({}, 'mailing') }} : {{ excludedRecipientCount }}</p>
         {% endif %}
+        {% if deliveryProgress %}
+            <p>{{ 'mailing.index.progress.sent'|trans({sent: deliveryProgress.sent, total: deliveryProgress.total, percent: deliveryProgress.sentPercent}, 'mailing') }}</p>
+            {% if deliveryProgress.estimatedLastDispatchAt %}
+                <p>{{ 'mailing.index.progress.estimate'|trans({date: deliveryProgress.estimatedLastDispatchAt|date('d/m/Y à H:i')}, 'mailing') }}</p>
+                <p class="help-text">{{ 'mailing.index.progress.estimate_help'|trans({}, 'mailing') }}</p>
+            {% elseif deliveryProgress.pending > 0 and campaign.canStopDelivery %}
+                <p>{{ 'mailing.index.progress.estimate_unavailable'|trans({}, 'mailing') }}</p>
+            {% endif %}
+            {% if deliveryProgress.uncertain > 0 %}<p>{{ 'mailing.index.progress.uncertain'|trans({count: deliveryProgress.uncertain}, 'mailing') }}</p>{% endif %}
+            {% if deliveryProgress.failed > 0 %}<p>{{ 'mailing.index.progress.failed'|trans({count: deliveryProgress.failed}, 'mailing') }}</p>{% endif %}
+        {% endif %}
         {% if audienceError %}
             <div class="internal-alert internal-alert--error">
                 {{ audienceError|trans({}, 'mailing') }}
@@ -51,6 +62,10 @@
                 <article class="mailing-preview-meta__item">
                     <strong>{{ 'mailing.send.summary.recipients'|trans({}, 'mailing') }}</strong>
                     <p>{{ 'mailing.index.audience.recipients'|trans({ count: audienceResolution.total }, 'mailing') }}</p>
+                    {% if estimatedLastDispatchAt %}
+                        <p>{{ 'mailing.index.progress.estimate'|trans({date: estimatedLastDispatchAt|date('d/m/Y à H:i')}, 'mailing') }}</p>
+                        <p class="help-text">{{ 'mailing.index.progress.estimate_help'|trans({}, 'mailing') }}</p>
+                    {% endif %}
                     <p>{{ 'mailing.audience.source_counts'|trans({directory: audienceResolution.directoryCount, subscribers: audienceResolution.subscriberCount, overlap: audienceResolution.overlapCount, total: audienceResolution.total + excludedRecipientCount}, 'mailing') }}</p>
                 </article>
                 <article class="mailing-preview-meta__item">

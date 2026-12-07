@@ -6584,6 +6584,7 @@ a.session-composer-overlay__item {
 
 .mailing-index__mobile-label { display: none; }
 .mailing-index__campaign-title { overflow-wrap: anywhere; }
+.mailing-index__progress { margin: .25rem 0 0; color: var(--color-on-surface-variant); font: 400 .78rem/1.35 var(--font-sans); }
 .mailing-index__icon-button { display: inline-grid; flex: 0 0 auto; width: 2.15rem; height: 2.15rem; place-items: center; border: 1px solid var(--color-outline-variant); border-radius: .65rem; background: var(--color-surface); color: var(--color-primary); text-decoration: none; }
 .mailing-index__icon-button svg { width: 1rem; height: 1rem; }
 .mailing-index__icon-button:hover, .mailing-index__icon-button:focus-visible { background: var(--color-primary-fixed); }

@@ -44,6 +44,7 @@ use App\Domain\Model\Mailing\NewsletterAudienceFilter;
 use App\Domain\Model\Mailing\NewsletterAudienceRadiusOrigin;
 use App\Domain\Repository\MailingAudienceMaskRepositoryInterface;
 use App\Domain\Repository\MailingCampaignRepositoryInterface;
+use App\Infrastructure\Mailing\MailingDeliveryOverviewReader;
 use DateTimeImmutable;
 use InvalidArgumentException;
 use Psr\Log\LoggerInterface;
@@ -62,7 +63,7 @@ use Throwable;
 final class MailingController extends AbstractController
 {
     #[Route('', name: 'index', methods: ['GET'])]
-    public function index(Request $request, ListMailingCampaigns $listMailingCampaigns): Response
+    public function index(Request $request, ListMailingCampaigns $listMailingCampaigns, MailingDeliveryOverviewReader $deliveryOverviewReader): Response
     {
         $query = trim(mb_substr($request->query->getString('query'), 0, 120));
         $statusFilter = $request->query->getString('status');
@@ -100,6 +101,7 @@ final class MailingController extends AbstractController
 
         return $this->render('mailing/index.html.twig', [
             'campaigns' => $campaigns,
+            'progressByCampaign' => $deliveryOverviewReader->forCampaigns(array_map(static fn (MailingCampaignSummary $summary): string => $summary->uuid->toRfc4122(), $campaigns)),
             'tableSort' => $tableSort,
             'query' => $query,
             'statusFilter' => $statusFilter,
@@ -558,6 +560,7 @@ final class MailingController extends AbstractController
         MailingCampaignRepositoryInterface $campaignRepository,
         OutreachAudiencePolicy $outreachAudiencePolicy,
         SendMailingCampaign $sendMailingCampaign,
+        MailingDeliveryOverviewReader $deliveryOverviewReader,
     ): Response {
         $mailingCampaign = $getMailingCampaign($uuid);
 
@@ -581,15 +584,22 @@ final class MailingController extends AbstractController
             }
         }
         $excludedRecipientCount = 0;
-        try {
-            $audienceResolution = $newsletterAudienceResolver->resolve($mailingCampaign->getAudienceFilter(), campaignType: $mailingCampaign->getCampaignType());
-            $selection = $outreachAudiencePolicy->select($mailingCampaign, $audienceResolution->getRecipients(), new DateTimeImmutable());
-            $excludedRecipientCount = $selection->excludedRecipientCount;
-            $audienceResolution = new NewsletterAudienceResolution(count($selection->recipients), array_slice($selection->recipients, 0, 10), $audienceResolution->getDirectoryCount(), $audienceResolution->getSubscriberCount(), $audienceResolution->getOverlapCount());
-            $audienceError = null;
-        } catch (InvalidArgumentException) {
-            $audienceResolution = null;
-            $audienceError = 'mailing.send.invalid_audience';
+        $audienceResolution = null;
+        $audienceError = null;
+        $estimatedLastDispatchAt = null;
+        $deliveryProgress = null;
+        if ($mailingCampaign->isEditable()) {
+            try {
+                $audienceResolution = $newsletterAudienceResolver->resolve($mailingCampaign->getAudienceFilter(), campaignType: $mailingCampaign->getCampaignType());
+                $selection = $outreachAudiencePolicy->select($mailingCampaign, $audienceResolution->getRecipients(), new DateTimeImmutable());
+                $excludedRecipientCount = $selection->excludedRecipientCount;
+                $audienceResolution = new NewsletterAudienceResolution(count($selection->recipients), array_slice($selection->recipients, 0, 10), $audienceResolution->getDirectoryCount(), $audienceResolution->getSubscriberCount(), $audienceResolution->getOverlapCount());
+                $estimatedLastDispatchAt = $deliveryOverviewReader->estimateForNewCampaign($audienceResolution->getTotal());
+            } catch (InvalidArgumentException) {
+                $audienceError = 'mailing.send.invalid_audience';
+            }
+        } else {
+            $deliveryProgress = $deliveryOverviewReader->forCampaigns([$mailingCampaign->getUuid()->toRfc4122()])[$mailingCampaign->getUuid()->toRfc4122()] ?? null;
         }
 
         if ($request->isMethod('POST') && !($settingsForm?->isSubmitted() ?? false)) {
@@ -623,6 +633,8 @@ final class MailingController extends AbstractController
             'excludedRecipientCount' => $excludedRecipientCount,
             'audienceResolution' => $audienceResolution,
             'audienceError' => $audienceError,
+            'deliveryProgress' => $deliveryProgress,
+            'estimatedLastDispatchAt' => $estimatedLastDispatchAt,
             'queueWillUseCron' => true,
             'csrfToken' => $this->container->get('security.csrf.token_manager')->getToken('mailing_send_' . $mailingCampaign->getUuid()->toRfc4122())->getValue(),
         ]);

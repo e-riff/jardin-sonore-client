@@ -57,6 +57,13 @@ mailing:
       recipients: "{count, plural, =0 {Aucun destinataire} one {# destinataire} other {# destinataires}}"
       count_unavailable: "À recalculer"
       edit: "Ciblage"
+    progress:
+      sent: "{sent} / {total} envoyés ({percent} %)"
+      estimate: "Dernier lot prévu le {date}"
+      estimate_unavailable: "Estimation du dernier lot indisponible"
+      estimate_help: "Date indicative de mise en file du dernier lot, selon la limite d’envoi actuelle. La remise des e-mails peut prendre plus de temps."
+      uncertain: "{count, plural, one {# envoi incertain} other {# envois incertains}}"
+      failed: "{count, plural, one {# échec} other {# échecs}}"
     preview: "Prévisualiser"
     test: "Envoi test"
     send: "Envoyer"
