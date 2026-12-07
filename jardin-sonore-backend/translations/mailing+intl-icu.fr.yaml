@@ -61,6 +61,8 @@ mailing:
       edit: "Ciblage"
     progress:
       sent: "{sent} / {total} envoyés ({percent} %)"
+      compact_estimate: "≈ {date}"
+      compact_unavailable: "≈ —"
       estimate: "Dernier lot prévu le {date}"
       estimate_unavailable: "Estimation du dernier lot indisponible"
       estimate_help: "Date indicative de mise en file du dernier lot, selon la limite d’envoi actuelle. La remise des e-mails peut prendre plus de temps."

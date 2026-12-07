@@ -99,14 +99,18 @@
                                         {{ ('mailing.status.' ~ campaign.status.value)|trans({}, 'mailing') }}
                                     </span>
                                     {% if progress and campaign.status.value in ['delivery_queued', 'delivery_sending'] %}
-                                        <p class="mailing-index__progress">{{ 'mailing.index.progress.sent'|trans({sent: progress.sent, total: progress.total, percent: progress.sentPercent}, 'mailing') }}</p>
-                                        {% if progress.estimatedLastDispatchAt %}
-                                            <p class="mailing-index__progress" title="{{ 'mailing.index.progress.estimate_help'|trans({}, 'mailing') }}">{{ 'mailing.index.progress.estimate'|trans({date: progress.estimatedLastDispatchAt|date('d/m/Y à H:i')}, 'mailing') }}</p>
-                                        {% elseif progress.pending > 0 and campaign.canStopDelivery %}
-                                            <p class="mailing-index__progress">{{ 'mailing.index.progress.estimate_unavailable'|trans({}, 'mailing') }}</p>
-                                        {% endif %}
-                                        {% if progress.uncertain > 0 %}<p class="mailing-index__progress">{{ 'mailing.index.progress.uncertain'|trans({count: progress.uncertain}, 'mailing') }}</p>{% endif %}
-                                        {% if progress.failed > 0 %}<p class="mailing-index__progress">{{ 'mailing.index.progress.failed'|trans({count: progress.failed}, 'mailing') }}</p>{% endif %}
+                                        {% set progressLabel = 'mailing.index.progress.sent'|trans({sent: progress.sent, total: progress.total, percent: progress.sentPercent}, 'mailing') %}
+                                        <div class="mailing-index__progress-line">
+                                            <div class="mailing-index__progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="{{ progress.total }}" aria-valuenow="{{ progress.sent }}" aria-valuetext="{{ progressLabel }}" title="{{ progressLabel }}{% if progress.uncertain > 0 %} · {{ 'mailing.index.progress.uncertain'|trans({count: progress.uncertain}, 'mailing') }}{% endif %}{% if progress.failed > 0 %} · {{ 'mailing.index.progress.failed'|trans({count: progress.failed}, 'mailing') }}{% endif %}">
+                                                {% if progress.sent > 0 %}<span class="mailing-index__progress-fill" style="width:max(2px, {{ progress.sentPercent }}%)"></span>{% endif %}
+                                                <span class="mailing-index__progress-count">{{ progress.sent }}/{{ progress.total }}</span>
+                                            </div>
+                                            {% if progress.estimatedLastDispatchAt %}
+                                                <time class="mailing-index__progress-eta" datetime="{{ progress.estimatedLastDispatchAt|date('c') }}" title="{{ 'mailing.index.progress.estimate'|trans({date: progress.estimatedLastDispatchAt|date('d/m/Y à H:i')}, 'mailing') }}" aria-label="{{ 'mailing.index.progress.estimate'|trans({date: progress.estimatedLastDispatchAt|date('d/m/Y à H:i')}, 'mailing') }}">{{ 'mailing.index.progress.compact_estimate'|trans({date: progress.estimatedLastDispatchAt|date('d/m H:i')}, 'mailing') }}</time>
+                                            {% elseif progress.pending > 0 %}
+                                                <span class="mailing-index__progress-eta" title="{{ 'mailing.index.progress.estimate_unavailable'|trans({}, 'mailing') }}" aria-label="{{ 'mailing.index.progress.estimate_unavailable'|trans({}, 'mailing') }}">{{ 'mailing.index.progress.compact_unavailable'|trans({}, 'mailing') }}</span>
+                                            {% endif %}
+                                        </div>
                                     {% endif %}
                                 </td>
                                 <td data-table-mobile="secondary" data-label="{{ 'mailing.index.table.audience'|trans({}, 'mailing') }}">

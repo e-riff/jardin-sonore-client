@@ -123,8 +123,10 @@ final class MailingIndexControllerTest extends WebTestCase
 
         $client->request('GET', '/mailing?query=' . urlencode($campaign->getInternalTitle()));
         self::assertResponseIsSuccessful();
-        self::assertStringContainsString('1 / 3 envoyés (33 %)', (string) $client->getResponse()->getContent());
-        self::assertStringContainsString('Dernier lot prévu le', (string) $client->getResponse()->getContent());
+        self::assertStringContainsString('role="progressbar"', (string) $client->getResponse()->getContent());
+        self::assertStringContainsString('aria-valuenow="1"', (string) $client->getResponse()->getContent());
+        self::assertStringContainsString('1/3', (string) $client->getResponse()->getContent());
+        self::assertMatchesRegularExpression('/≈ \d{2}\/\d{2} \d{2}:\d{2}/', (string) $client->getResponse()->getContent());
 
         $client->request('GET', "/mailing/{$campaignUuid}/send");
         self::assertResponseIsSuccessful();
