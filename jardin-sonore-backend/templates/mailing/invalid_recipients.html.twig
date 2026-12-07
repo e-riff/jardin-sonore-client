@@ -12,6 +12,19 @@
         </div>
     </section>
 
+    {% if results is not empty %}
+        {% set updatedCount = results|filter(result => result.status == 'updated')|length %}
+        {% set notFoundCount = results|filter(result => result.status == 'not_found')|length %}
+        <div class="internal-alert{{ notFoundCount == 0 ? ' internal-alert--success' : '' }}" role="status">
+            <p>{{ 'mailing.invalid_recipient.feedback.completed'|trans({ updated: updatedCount, notFound: notFoundCount }, 'mailing') }}</p>
+            <a href="#invalid-recipient-results">{{ 'mailing.invalid_recipient.feedback.details'|trans({}, 'mailing') }}</a>
+        </div>
+    {% elseif form.vars.submitted and not form.vars.valid %}
+        <div class="internal-alert internal-alert--error" role="alert">
+            {{ 'mailing.invalid_recipient.feedback.invalid'|trans({}, 'mailing') }}
+        </div>
+    {% endif %}
+
     <section class="internal-card">
         {{ form_start(form, { attr: {
             class: 'internal-form internal-form--wide',
@@ -26,7 +39,7 @@
     </section>
 
     {% if results is not empty %}
-        <section class="internal-card">
+        <section class="internal-card" id="invalid-recipient-results">
             <div>
                 <p class="internal-eyebrow">{{ 'mailing.invalid_recipient.results.eyebrow'|trans({}, 'mailing') }}</p>
                 <h2>{{ 'mailing.invalid_recipient.results.title'|trans({}, 'mailing') }}</h2>

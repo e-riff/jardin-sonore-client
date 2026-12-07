@@ -209,6 +209,10 @@ mailing:
     heading: "Désactiver des adresses invalides"
     description: "Collez un ou plusieurs e-mails et choisissez l’action à appliquer. Chaque adresse trouvée est traitée individuellement, sans bloquer le reste du lot si l’une d’elles est absente."
     back: "Retour aux newsletters"
+    feedback:
+      completed: "Traitement terminé : {updated, plural, =0 {aucune adresse mise à jour} one {# adresse mise à jour} other {# adresses mises à jour}}, {notFound, plural, =0 {aucune adresse introuvable} one {# adresse introuvable} other {# adresses introuvables}}."
+      details: "Voir le détail du traitement"
+      invalid: "Le traitement n’a pas été effectué. Vérifiez les erreurs indiquées dans le formulaire."
     form:
       action: "Action à appliquer"
       action_help: "Choisissez si l’adresse doit être considérée invalide, ou simplement retirée des envois newsletter."
