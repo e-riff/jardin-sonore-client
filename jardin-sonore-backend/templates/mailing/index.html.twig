@@ -87,7 +87,7 @@
                                     <span class="internal-badge internal-badge--{{ statusBadgeVariants[campaign.status.value]|default('muted') }}">
                                         {{ ('mailing.status.' ~ campaign.status.value)|trans({}, 'mailing') }}
                                     </span>
-                                    {% if progress %}
+                                    {% if progress and campaign.status.value in ['delivery_queued', 'delivery_sending'] %}
                                         <p class="mailing-index__progress">{{ 'mailing.index.progress.sent'|trans({sent: progress.sent, total: progress.total, percent: progress.sentPercent}, 'mailing') }}</p>
                                         {% if progress.estimatedLastDispatchAt %}
                                             <p class="mailing-index__progress" title="{{ 'mailing.index.progress.estimate_help'|trans({}, 'mailing') }}">{{ 'mailing.index.progress.estimate'|trans({date: progress.estimatedLastDispatchAt|date('d/m/Y à H:i')}, 'mailing') }}</p>
