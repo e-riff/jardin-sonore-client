@@ -67,6 +67,10 @@ final class MailingController extends AbstractController
     {
         $query = trim(mb_substr($request->query->getString('query'), 0, 120));
         $statusFilter = $request->query->getString('status');
+        $typeFilter = $request->query->getString('type');
+        if (!in_array($typeFilter, ['', MailingCampaignType::NEWSLETTER->value, MailingCampaignType::OUTREACH->value, 'legacy'], true)) {
+            $typeFilter = '';
+        }
         $tableSort = TableSort::fromQuery(
             $request->query->getString('sort'),
             $request->query->getString('direction'),
@@ -75,12 +79,14 @@ final class MailingController extends AbstractController
             'desc',
         );
         $campaigns = $listMailingCampaigns();
-        $campaigns = array_values(array_filter($campaigns, static function (MailingCampaignSummary $campaignSummary) use ($query, $statusFilter): bool {
+        $campaigns = array_values(array_filter($campaigns, static function (MailingCampaignSummary $campaignSummary) use ($query, $statusFilter, $typeFilter): bool {
             $matchesQuery = '' === $query
                 || false !== mb_stripos($campaignSummary->internalTitle, $query)
                 || false !== mb_stripos($campaignSummary->emailSubject, $query);
 
-            return $matchesQuery && ('' === $statusFilter || $campaignSummary->status->value === $statusFilter);
+            return $matchesQuery
+                && ('' === $statusFilter || $campaignSummary->status->value === $statusFilter)
+                && ('' === $typeFilter || ($campaignSummary->campaignType ? $campaignSummary->campaignType->value : 'legacy') === $typeFilter);
         }));
         usort($campaigns, static function ($left, $right) use ($tableSort): int {
             $leftValue = match ($tableSort->column) {
@@ -105,7 +111,9 @@ final class MailingController extends AbstractController
             'tableSort' => $tableSort,
             'query' => $query,
             'statusFilter' => $statusFilter,
+            'typeFilter' => $typeFilter,
             'statuses' => MailingCampaignStatus::cases(),
+            'campaignTypes' => MailingCampaignType::cases(),
         ]);
     }
 

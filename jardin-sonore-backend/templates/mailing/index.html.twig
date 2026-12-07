@@ -46,40 +46,51 @@
                         {% endfor %}
                     </select>
                 </div>
+                <div class="internal-search__field internal-search__field--compact">
+                    <label for="mailing-type">{{ 'mailing.index.filter_type'|trans({}, 'mailing') }}</label>
+                    <select id="mailing-type" name="type">
+                        <option value="">{{ 'mailing.index.all_types'|trans({}, 'mailing') }}</option>
+                        {% for campaignType in campaignTypes %}
+                            <option value="{{ campaignType.value }}" {{ typeFilter == campaignType.value ? 'selected' : '' }}>{{ ('mailing.type.' ~ campaignType.value)|trans({}, 'mailing') }}</option>
+                        {% endfor %}
+                        <option value="legacy" {{ typeFilter == 'legacy' ? 'selected' : '' }}>{{ 'mailing.type.legacy'|trans({}, 'mailing') }}</option>
+                    </select>
+                </div>
             </div>
         </form>
 
         <div data-auto-filter-target="results" aria-live="polite">
             {% if campaigns is empty %}
                 <div class="internal-empty">
-                    <p>{{ (query or statusFilter ? 'mailing.index.empty_filtered' : 'mailing.index.empty')|trans({}, 'mailing') }}</p>
-                    {% if not query and not statusFilter %}<a class="internal-button" href="{{ path('mailing_new') }}">{{ 'mailing.index.empty_action'|trans({}, 'mailing') }}</a>{% endif %}
+                    <p>{{ (query or statusFilter or typeFilter ? 'mailing.index.empty_filtered' : 'mailing.index.empty')|trans({}, 'mailing') }}</p>
+                    {% if not query and not statusFilter and not typeFilter %}<a class="internal-button" href="{{ path('mailing_new') }}">{{ 'mailing.index.empty_action'|trans({}, 'mailing') }}</a>{% endif %}
                 </div>
             {% else %}
                 <div class="internal-table-wrapper">
                     <twig:TableMobileSort label="Trier les campagnes" :selected="tableSort.column" :options="[
-                        { value: 'updatedAt', label: 'Dernière mise à jour', href: path('mailing_index', { query: query, status: statusFilter, sort: 'updatedAt', direction: tableSort.nextDirectionFor('updatedAt') }) },
-                        { value: 'internalTitle', label: 'Titre interne', href: path('mailing_index', { query: query, status: statusFilter, sort: 'internalTitle', direction: tableSort.nextDirectionFor('internalTitle') }) },
-                        { value: 'emailSubject', label: 'Objet', href: path('mailing_index', { query: query, status: statusFilter, sort: 'emailSubject', direction: tableSort.nextDirectionFor('emailSubject') }) }
+                        { value: 'updatedAt', label: 'Dernière mise à jour', href: path('mailing_index', { query: query, status: statusFilter, type: typeFilter, sort: 'updatedAt', direction: tableSort.nextDirectionFor('updatedAt') }) },
+                        { value: 'internalTitle', label: 'Titre interne', href: path('mailing_index', { query: query, status: statusFilter, type: typeFilter, sort: 'internalTitle', direction: tableSort.nextDirectionFor('internalTitle') }) },
+                        { value: 'emailSubject', label: 'Objet', href: path('mailing_index', { query: query, status: statusFilter, type: typeFilter, sort: 'emailSubject', direction: tableSort.nextDirectionFor('emailSubject') }) }
                     ]" />
                     <table class="internal-table internal-table--compact-mobile mailing-index-table">
                         <thead>
                         <tr>
-                            <th><twig:TableSortHeader label="{{ 'mailing.index.table.internal_title'|trans({}, 'mailing') }}" :href="path('mailing_index', { query: query, status: statusFilter, sort: 'internalTitle', direction: tableSort.nextDirectionFor('internalTitle') })" :active="tableSort.column == 'internalTitle'" :direction="tableSort.direction" /></th>
-                            <th data-table-mobile="secondary"><twig:TableSortHeader label="{{ 'mailing.index.table.email_subject'|trans({}, 'mailing') }}" :href="path('mailing_index', { query: query, status: statusFilter, sort: 'emailSubject', direction: tableSort.nextDirectionFor('emailSubject') })" :active="tableSort.column == 'emailSubject'" :direction="tableSort.direction" /></th>
+                            <th><twig:TableSortHeader label="{{ 'mailing.index.table.internal_title'|trans({}, 'mailing') }}" :href="path('mailing_index', { query: query, status: statusFilter, type: typeFilter, sort: 'internalTitle', direction: tableSort.nextDirectionFor('internalTitle') })" :active="tableSort.column == 'internalTitle'" :direction="tableSort.direction" /></th>
+                            <th data-table-mobile="secondary"><twig:TableSortHeader label="{{ 'mailing.index.table.email_subject'|trans({}, 'mailing') }}" :href="path('mailing_index', { query: query, status: statusFilter, type: typeFilter, sort: 'emailSubject', direction: tableSort.nextDirectionFor('emailSubject') })" :active="tableSort.column == 'emailSubject'" :direction="tableSort.direction" /></th>
                             <th data-table-mobile="primary">{{ 'mailing.index.table.status'|trans({}, 'mailing') }}</th>
                             <th data-table-mobile="secondary">{{ 'mailing.index.table.audience'|trans({}, 'mailing') }}</th>
-                            <th data-table-mobile="secondary"><twig:TableSortHeader label="{{ 'mailing.index.table.updated_at'|trans({}, 'mailing') }}" :href="path('mailing_index', { query: query, status: statusFilter, sort: 'updatedAt', direction: tableSort.nextDirectionFor('updatedAt') })" :active="tableSort.column == 'updatedAt'" :direction="tableSort.direction" /></th>
+                            <th data-table-mobile="secondary"><twig:TableSortHeader label="{{ 'mailing.index.table.updated_at'|trans({}, 'mailing') }}" :href="path('mailing_index', { query: query, status: statusFilter, type: typeFilter, sort: 'updatedAt', direction: tableSort.nextDirectionFor('updatedAt') })" :active="tableSort.column == 'updatedAt'" :direction="tableSort.direction" /></th>
                             <th>{{ 'mailing.index.table.actions'|trans({}, 'mailing') }}</th>
                         </tr>
                         </thead>
                         <tbody>
                         {% for campaign in campaigns %}
                             {% set progress = progressByCampaign[campaign.uuid ~ '']|default(null) %}
+                            {% set campaignTypeKey = campaign.campaignType ? campaign.campaignType.value : 'legacy' %}
                             <tr class="internal-table__row--clickable" tabindex="0" data-controller="catalog-row" data-catalog-row-url-value="{{ path('mailing_content', { uuid: campaign.uuid }) }}" data-action="click->catalog-row#navigate keydown->catalog-row#navigateFromKeyboard" aria-label="{{ 'mailing.index.open'|trans({ campaign: campaign.internalTitle }, 'mailing') }}">
                                 <td data-table-mobile="primary" data-label="{{ 'mailing.index.table.internal_title'|trans({}, 'mailing') }}">
                                     <span class="mailing-index__mobile-label">{{ 'mailing.index.table.internal_title'|trans({}, 'mailing') }}</span>
-                                    <strong class="mailing-index__campaign-title">{{ campaign.internalTitle }} <small>{{ ('mailing.type.' ~ (campaign.campaignType ? campaign.campaignType.value : 'legacy'))|trans({}, 'mailing') }}</small></strong>
+                                    <strong class="mailing-index__campaign-title"><span class="mailing-index__type-dot mailing-index__type-dot--{{ campaignTypeKey }}" role="img" title="{{ ('mailing.type.' ~ campaignTypeKey)|trans({}, 'mailing') }}" aria-label="{{ ('mailing.type.' ~ campaignTypeKey)|trans({}, 'mailing') }}"></span>{{ campaign.internalTitle }}</strong>
                                 </td>
                                 <td data-table-mobile="secondary" data-label="{{ 'mailing.index.table.email_subject'|trans({}, 'mailing') }}">{{ campaign.emailSubject }}</td>
                                 <td data-table-mobile="primary" data-label="{{ 'mailing.index.table.status'|trans({}, 'mailing') }}">

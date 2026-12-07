@@ -50,6 +50,18 @@ final class MailingIndexControllerTest extends WebTestCase
             ),
         );
         $campaignUrl = '/mailing/' . $mailingCampaign->getUuid()->toRfc4122();
+        $outreachCampaign = ($this->configuredCampaignCreator())(new CreateMailingCampaignInput(
+            campaignType: MailingCampaignType::OUTREACH,
+            internalTitle: "Démarchage {$uniqueWord}",
+            emailSubject: 'Objet de démarchage',
+            publicTitle: 'Titre de démarchage',
+            mainText: 'Contenu de démarchage',
+            subtitle: null,
+            callToActionLabel: null,
+            callToActionUrl: null,
+            bannerImageFile: null,
+        ));
+        $outreachUrl = '/mailing/' . $outreachCampaign->getUuid()->toRfc4122();
 
         $client->request('GET', "/mailing?query={$uniqueWord}&status=draft");
         self::assertResponseIsSuccessful();
@@ -58,6 +70,18 @@ final class MailingIndexControllerTest extends WebTestCase
         $client->request('GET', "/mailing?query={$uniqueWord}&status=delivery_sent");
         self::assertResponseIsSuccessful();
         self::assertStringNotContainsString($campaignUrl, (string) $client->getResponse()->getContent());
+
+        $client->request('GET', "/mailing?query={$uniqueWord}&type=newsletter");
+        self::assertResponseIsSuccessful();
+        self::assertStringContainsString($campaignUrl, (string) $client->getResponse()->getContent());
+        self::assertStringNotContainsString($outreachUrl, (string) $client->getResponse()->getContent());
+        self::assertStringContainsString('mailing-index__type-dot--newsletter', (string) $client->getResponse()->getContent());
+
+        $client->request('GET', "/mailing?query={$uniqueWord}&type=outreach");
+        self::assertResponseIsSuccessful();
+        self::assertStringContainsString($outreachUrl, (string) $client->getResponse()->getContent());
+        self::assertStringNotContainsString($campaignUrl, (string) $client->getResponse()->getContent());
+        self::assertStringContainsString('mailing-index__type-dot--outreach', (string) $client->getResponse()->getContent());
     }
 
     public function testDeliveryProgressAndLastWaveAppearOnIndexAndSendPage(): void

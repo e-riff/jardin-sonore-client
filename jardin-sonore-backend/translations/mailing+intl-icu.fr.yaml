@@ -41,6 +41,8 @@ mailing:
     search: "Rechercher une campagne"
     filter_status: "Statut"
     all_statuses: "Tous les statuts"
+    filter_type: "Type"
+    all_types: "Tous les types"
     list:
       title: "Campagnes"
     table:
