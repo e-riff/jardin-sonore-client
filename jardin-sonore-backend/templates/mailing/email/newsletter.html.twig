@@ -10,7 +10,7 @@
                     </tr>
                 </table>
             {% endif %}
-            <h3 style="margin:0 0 16px; color:#692019; font-size:22px;">{{ ('mailing.sections.' ~ sectionKey)|trans({}, 'mailing') }}</h3>
+            <h3 style="margin:0 0 16px; color:#47664B; font-size:22px;">{{ ('mailing.sections.' ~ sectionKey)|trans({}, 'mailing') }}</h3>
             {% include 'mailing/email/intro_blocks.html.twig' with { blocks: sectionBlocks } only %}
         {% endif %}
     {% endfor %}
