@@ -33,9 +33,7 @@
 
 ## Portail structures
 
-- Le portail a été reconstruit depuis la pause du 18 septembre : comptes, séances, comptines, profil et impersonation sont disponibles. L'ancienne consigne de portail masqué ne décrit plus l'état courant ; consulter [la roadmap centrale](../ROADMAP.md).
 - Le backend reste l’autorité unique pour les comptes, accès aux organisations, séances et documents. Le client Next.js utilise un BFF serveur et un cookie HTTP-only.
-- Les notifications et la newsletter sont décrites dans la [roadmap centrale](../ROADMAP.md) pour leur état courant et dans les plans datés pour leur historique d'exécution.
 
 ## Frontières front et backend
 
@@ -59,6 +57,11 @@
 
 ## Repères d’interface du backoffice
 
+- Sur mobile, garder l'en-tête court : placer les actions principales compactes près du titre quand elles tiennent sans gêner sa lecture ; regrouper les autres choix courts dans un menu contextuel. Éviter les empilements de boutons pleine largeur et les descriptions redondantes.
+- Dans les listes, utiliser des boutons icônes compacts pour les actions répétées lorsque leur sens est clair, avec `title` et nom accessible ; garder un libellé visible pour les actions ambiguës. Préserver des cibles tactiles utilisables et vérifier que les actions ne débordent pas sur mobile.
+- Toujours accompagner un interrupteur d'un libellé visible qui indique ce qu'il commande ou son état ; ne pas compter sur la couleur ou la position seule. Placer les changements sensibles dans le détail lorsque leur effet exige du contexte.
+- Ouvrir les formulaires d’ajout ou de modification dans un `dialog` afin qu’ils restent au premier plan, avec des actions alignées en bas. Garder les petits réglages contextuels, comme le choix de l’état du dossier, dans un `popover` pour conserver le contexte.
+- Pour les index du backoffice, réutiliser le tableau commun avec recherche et filtres dynamiques, tri, actions compactes et lignes ouvrant la fiche au clic ou au clavier ; préserver les liens, menus et actions propres à chaque ligne, ainsi que le rendu mobile.
 - Dans tous les formulaires métier (`.internal-form`) et filtres (`.internal-search`), séparer visiblement chaque libellé de son champ, y compris les champs Symfony imbriqués et ceux placés dans un `fieldset`. L’anneau de focus ne doit jamais toucher ni recouvrir le libellé. Appliquer l’espacement via les règles CSS communes, sans correctif ponctuel sur une page.
 - Pour garder des formulaires lisibles et alignés entre les écrans, utiliser le conteneur commun `.internal-card--form` pour centrer et limiter leur largeur ; utiliser `.internal-form--wide` uniquement lorsque le contenu justifie réellement toute la largeur. Les champs liés peuvent être regroupés en colonnes sur ordinateur, puis repasser sur une colonne sur mobile.
 - Pour les cases à cocher des formulaires Symfony, utiliser `form_row` et le rendu commun `.internal-form__checkbox` afin d’aligner la case et son libellé sur une seule ligne ; ne pas assembler manuellement `form_widget` et `form_label` dans une rangée générique.
@@ -70,7 +73,7 @@
 - Dans les formulaires en dialogue, aligner les actions « Annuler » et « Enregistrer » côte à côte, y compris sur mobile, en gardant leurs libellés visibles.
 - **Popover/menu** : choix court lié à un bouton, par exemple « Ajouter ». Fermer au clic extérieur et avec Échap.
 - **Dépliant (`details/summary`)** : contenu secondaire que l’on consulte ponctuellement, comme l’historique, les filtres avancés ou un bloc de dossier. Garder un chevron cohérent, aligné à droite.
-- **Icônes** : utiliser les icônes SVG du backoffice ; accompagner les icônes seules d’un nom accessible. Réserver les icônes décoratives aux repères visuels simples.
+- **Icônes** : utiliser les icônes SVG du backoffice ; accompagner les icônes seules d’un nom accessible. Réserver les icônes décoratives aux repères visuels simples. Ne jamais indiquer un état par la couleur seule.
 - Pour ouvrir une fiche liée depuis une action contextuelle (par exemple EasyAdmin depuis un dossier), garder un lien de navigation au rendu bouton icône compact (`.internal-icon-button` ou `.commercial-dossier__icon-action`), avec `title` et nom accessible. Éviter le lien texte vert souligné pour ces actions.
 - **Listes et grilles** : une ligne ou carte peut ouvrir son détail si son apparence indique clairement qu’elle est cliquable. Prévoir un état de survol et de focus clavier, puis passer à une colonne sur mobile.
 
@@ -100,6 +103,8 @@
   - versionner `config/parameters.yaml.dist` comme reference partagee ;
   - garder `config/parameters.yaml` local et non versionne ;
   - faire resoudre les valeurs depuis `.env`, `.env.local` ou les variables d'environnement du serveur plutot que mettre des donnees sensibles en dur dans `services.php`.
+
+- Pour les requetes Doctrine `QueryBuilder`, preferer une construction lisible et composee: utiliser autant que possible `expr()`, `andX()`/`orX()` ou des methodes/helpers prives dedies plutot que de longues chaines SQL/DQL inline, surtout des que plusieurs conditions se combinent.
 
 ## Traductions et contenu
 
@@ -147,13 +152,12 @@
 
 ## Suite a reprendre
 
-- Priorité urgente : permettre la correction de la structure rattachée à un dossier ; voir la roadmap pour le besoin et les points de vigilance.
 - Lire [ROADMAP.md](../ROADMAP.md) pour l'état courant, les priorités et le prochain chantier. Ce fichier garde uniquement les conventions techniques ; les conceptions, plans et bilans datés sont des archives de décisions et de recettes. Ne pas y recopier un point de reprise qui vieillira.
 
 ## Deploiement backend
 
 - Avant tout deploiement backend, verifier l'etat git et lancer les verifications adaptees au changement.
-- Si une migration est necessaire, la lancer et verifier son resultat avant de preparer le deploiement.
+- Avant la livraison, vérifier les migrations en attente et leur exécution locale après accord. Le script backend active les migrations de production par défaut. Obtenir la confirmation pour la base concernée avant toute exécution.
 - En fin de fonctionnalite, avant mise en ligne, regrouper si possible les migrations intermediaires du meme sujet en une migration finale lisible. Verifier son SQL, son `down()`, le diff de schema et son execution sur une base locale. Ne jamais reecrire l'historique deja applique en production.
 - Toujours commit les changements deployes avant de deployer.
 - Toujours creer un tag git sur le commit deploye avant de deployer, pour identifier clairement ce qui part en production.

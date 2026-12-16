@@ -58,7 +58,16 @@ logs/
 
 # local agent state
 AGENTS.md
-.agents/
+/.agents/*
+!/.agents/skills/
+/.agents/skills/*
+!/.agents/skills/jardin-release/
+/.agents/skills/jardin-release/*
+!/.agents/skills/jardin-release/SKILL.md
+!/.agents/skills/jardin-backoffice-review/
+/.agents/skills/jardin-backoffice-review/*
+!/.agents/skills/jardin-backoffice-review/SKILL.md
+**/*/.agents/
 .codex/
 .superpowers/
 .worktrees/
