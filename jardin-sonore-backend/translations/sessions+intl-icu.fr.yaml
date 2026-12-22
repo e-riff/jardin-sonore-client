@@ -466,7 +466,6 @@ sessions:
     description: "Cette version HTML sert de base de travail pour l’impression et l’export PDF."
     edit: "Modifier la séance"
     print: "Imprimer"
-    material_summary: "Matériel / ressources"
     general_notes: "Notes générales"
     lyrics: "Paroles"
     gestures: "Gestes / consignes"

@@ -86,18 +86,12 @@
         {% if document.session.theme %}<p class="cover-subtitle">{{ document.session.theme }}</p>{% endif %}
     </header>
 
-    {% if document.session.instrumentNames is not empty or document.session.materialSummary %}
+    {% if document.session.instrumentNames is not empty %}
         <section class="summary">
-            {% if document.session.instrumentNames is not empty %}
-                <h2>Instruments utilisés</h2>
-                <div class="badges">
+            <h2>Instruments utilisés</h2>
+            <div class="badges">
                 {% for instrumentName in document.session.instrumentNames %}<span class="badge badge--instrument">{{ instrumentName }}</span>{% endfor %}
-                </div>
-            {% endif %}
-            {% if document.session.materialSummary %}
-                <p class="section-label">Matériel</p>
-                <p>{{ document.session.materialSummary|nl2br }}</p>
-            {% endif %}
+            </div>
         </section>
     {% endif %}
 

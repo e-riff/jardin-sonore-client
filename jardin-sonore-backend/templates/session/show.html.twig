@@ -36,13 +36,6 @@
             </section>
         {% endif %}
 
-        {% if session.materialSummary %}
-            <section class="session-document__materials">
-                <p class="internal-eyebrow">{{ 'sessions.preview.material_summary'|trans({}, 'sessions') }}</p>
-                <p>{{ session.materialSummary|nl2br }}</p>
-            </section>
-        {% endif %}
-
         <section class="session-document__sequences">
             {% for sequence in session.sequences %}
                 <article class="session-document__sequence session-document__sequence--{{ sequence.type.value }}">
