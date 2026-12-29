@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
   logging: {incomingRequests: {ignore: [/\/newsletter\/confirmer\/confirmation/, /\/api\/newsletter\/confirmations\/confirmation/, /\/newsletter\/confirmer\/[a-f0-9]{64}/, /\/api\/newsletter\/confirmations\/[a-f0-9]{64}/]}},
   async headers() {
     return [
+      {source: "/documents/emeric-riff-musique.pdf", headers: [{key: "X-Robots-Tag", value: "noindex, nofollow"}]},
       {
         source: "/(.*)",
         headers: [

@@ -1,0 +1,96 @@
+.target, .detail {
+    color: var(--tone);
+    &[data-area="enseignement"] { --tone: var(--color-primary-container); }
+    &[data-area="eveil"] { --tone: var(--color-secondary); }
+    &[data-area="direction"] { --tone: var(--color-tertiary); }
+}
+.target {
+    position: absolute;
+    cursor: pointer;
+    border-radius: 30%;
+    transition: box-shadow .2s;
+    &[data-area="enseignement"] { inset: 14% 72% 54% 13%; }
+    &[data-area="direction"] { inset: 20% 42% 34% 32%; }
+    &[data-area="eveil"] { inset: 59% 67% 12% 7%; }
+}
+.target span {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    transform: translate(-50%, -60%);
+    background: white;
+    padding: .65rem 1rem;
+    border-radius: 2rem;
+    width: max-content; max-width: min(24vw, 255px); text-wrap: balance; line-height: 1.25;
+    font-size: clamp(.8rem, 1.5vw, 1rem);
+    font-weight: 600;
+    box-shadow: 0 3px 14px #48280b26;
+    transition: background .2s;
+}
+.target[data-area="eveil"] span { top: 100%; transform: translate(-50%, -25%); }
+.target[aria-expanded="true"], .target:focus-visible {
+    box-shadow: 0 0 24px #fff9, inset 0 0 24px #fff9;
+    span { color: white; background: var(--tone); }
+}
+.detail {
+    position: relative;
+    background: var(--color-background);
+    border-radius: 1.5rem;
+    padding: clamp(1.25rem, 3vw, 2rem);
+    box-shadow: 0 6px 26px #48280b1a;
+    animation: reveal .2s ease-out;
+}
+.experiences {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: fit-content;
+    min-height: 44px;
+    margin-inline: auto;
+    border-radius: 2rem;
+    padding: .6rem 1.25rem;
+    background: var(--tone);
+    color: white;
+    text-align: center;
+    font-size: .875rem;
+    font-weight: 600;
+}
+.experiences:hover { background: color-mix(in srgb, var(--tone) 88%, black); }
+.dialog {
+    position: fixed;
+    inset: 0 0 auto;
+    margin-inline: auto;
+    width: min(27rem, 100% - 2rem);
+    max-height: calc(100dvh - 2rem);
+    /* Keep the card over the photo and inside the visible viewport. */
+    transform: translateY(clamp(1rem, var(--image-center) - 50%, 100dvh - 100% - 1rem));
+    border-radius: 1.5rem;
+    background: var(--color-background);
+    overscroll-behavior: contain;
+}
+.dialog::backdrop { background: rgb(40 28 20 / 30%); }
+:global(html):has(.dialog[open]) { overflow: hidden; }
+
+@keyframes reveal { from { opacity: 0; transform: translateY(5px); } }
+@media (min-width: 768px) {
+    .target[data-area="enseignement"] span { left: 30%; }
+    .target[data-area="direction"] span { left: 50%; }
+    .target span { padding-inline: .65rem; }
+}
+@media (min-width: 768px) and (max-width: 900px) {
+    .detail { padding: 1rem; }
+    .detail h2 { font-size: 1.125rem; line-height: 1.2; }
+}
+@media (max-width: 767px) {
+    .target span { max-width: 43vw; padding: .5rem; font-size: .75rem; }
+    .target[data-area="enseignement"] span { left: 60%; transform: translate(-50%, -30%); }
+    .target[data-area="direction"] span { top: 25%; }
+    .target[data-area="eveil"] span { transform: translate(-50%, -55%); }
+    .target[data-area="enseignement"] { inset: 8% 59% 64% 12%; }
+    .target[data-area="direction"] { inset: 24% 6% 35% 44%; }
+    .target[data-area="eveil"] { inset: 66% 38% 8% 10%; }
+
+}
+@media (prefers-reduced-motion: reduce) {
+    .detail, .target, .target span { animation: none; transition: none; }
+}
