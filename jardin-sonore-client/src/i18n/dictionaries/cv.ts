@@ -2,28 +2,27 @@ type Degree = [degree: string, field: string, school: string, year: string, docu
 export type CvCourse = [date: string, name: string, school: string, url?: string];
 
 const degrees = {
-    childhood: ["DUMUSIS", "Petite enfance", "CFMI · Lyon 2", "2018", "https://drive.google.com/file/d/1yHAf-1HSe2LBcfDighbdKnHgkqfVfgVB/view?usp=sharing"],
+    childhood: ["DUMUSIS", "Petite enfance", "CFMI · Université Lyon 2", "2018", "https://drive.google.com/file/d/1yHAf-1HSe2LBcfDighbdKnHgkqfVfgVB/view?usp=sharing"],
     music: ["DE", "Formation musicale", "CEFEDEM AuRA", "2015", "https://drive.google.com/file/d/0B2Aq9hKaKZEtRnFZUFhLcUpNUlE/view?usp=sharing&resourcekey=0-GU4o4fmL5WnVL4X0zI3IGQ", "https://cefedem-aura.org/"],
     saxophone: ["DE", "Saxophone", "CEFEDEM AuRA", "2013", "https://drive.google.com/file/d/0B2Aq9hKaKZEtRENqRHV6elJGNkU/view?usp=sharing&resourcekey=0-olm68mtAGJne9nrLaNzq9Q", "https://cefedem-aura.org/"],
-    education: ["Licence", "Sciences de l’éducation", "Université Lyon 2", "2014", "https://drive.google.com/file/d/0B5m4nztAEXYOTFZmcTd2S1NJT28/view?usp=sharing&resourcekey=0-T8MS8wjWJWq4FlzSRWuztA", "https://www.univ-lyon2.fr/"],
+    education: ["Licence", "Sciences de l’éducation", "Université Lyon 2", "2014", "https://drive.google.com/file/d/0B5m4nztAEXYOTFZmcTd2S1NJT28/view?usp=sharing&resourcekey=0-T8MS8wjWJWq4FlzSRWuztA", "https://ispef.univ-lyon2.fr/"],
 } satisfies Record<string, Degree>;
 
 const conservatory = {
-    period: "2012 – 2017",
-    place: "Conservatoire François Mazoyer · Andrézieux-Bouthéon",
+    name: "Conservatoire François Mazoyer", period: "2012–2017",
     url: "https://www.andrezieux-boutheon.com/fiche-annuaire/conservatoire/",
 };
-const municipalSchool = {
-    place: "École Municipale des Enseignements Artistiques (EMEA) de Saint-Genest-Lerpt",
-    url: "https://emea.villesgl.fr/",
-};
-const communitySchools = {
-    period: "2012 – 2016",
-    place: "Écoles diverses : Craponne, Décines, Charnay, Bois d'Oingt, et autres communes",
-};
+const emea = {name: "EMEA Saint-Genest-Lerpt", url: "https://emea.villesgl.fr/"};
+const school = {...emea, period: "2015–2021"};
+const teachingPlaces = [school, conservatory, {name: "Écoles de musique diverses", period: "2012–2019"}];
+const earlyYears = {...emea, period: "2015–2020"};
+export const jardinSonore = {name: "Jardin Sonore", url: "https://jardin-sonore.fr/"};
+const jardin = {...jardinSonore, period: "Depuis 2017"};
 
 const musicCourses: CvCourse[] = [
-    ["2009 – 2011", "DEM de saxophone", "CRR de Chambéry", "https://drive.google.com/file/d/0B2Aq9hKaKZEtd25LTHZkbFlTNEt1TEEyWlg5N1NIUQ/view?usp=sharing&resourcekey=0-f9iRaVWNMo8FXecJ-tbKfQ"],
+    ["", "Jazz et musiques actuelles", "Jazz Action Valence", "https://www.jazzactionvalence.com/presentation"],
+    ["", "Jazz · 2ᵉ cycle", "CRR des Pays de Savoie"],
+    ["2009 – 2011", "DEM de saxophone", "CRR des Pays de Savoie", "https://drive.google.com/file/d/0B2Aq9hKaKZEtd25LTHZkbFlTNEt1TEEyWlg5N1NIUQ/view?usp=sharing&resourcekey=0-f9iRaVWNMo8FXecJ-tbKfQ"],
 ];
 const onlineCourses: CvCourse[] = [
     ["2016", "The Blues", "University of Rochester", "https://drive.google.com/file/d/0B2Aq9hKaKZEtajRWOU1DclFVVWs/view?usp=sharing&resourcekey=0-4_5b6szdFvgjbkL6QUIGeA"],
@@ -43,82 +42,106 @@ const digitalCourses: CvCourse[] = [
 ];
 
 export interface CvExperience {
-    period?: string;
-    place?: string;
-    url?: string;
-    descriptionLink?: {text: string; url: string};
     role: string;
+    places: {name: string; period?: string; url?: string}[];
     description: string;
+    note?: string;
+    projects?: {name: string; url: string}[];
+    photo?: {src: string; alt: string; position?: string; credit?: string};
+    repertoire?: {name: string; url?: string; detail: string}[];
 }
 
 const experiences = {
-    teaching: {
-        ...municipalSchool, role: "Enseignement du saxophone et de la formation musicale",
-        description: "J’ai enseigné ces deux disciplines en parallèle de mes fonctions de direction.",
+    awakening: {
+        role: "Éveil et intervention musicale en petite enfance", places: [jardin, earlyYears, conservatory],
+        description: "J’anime des ateliers réguliers d’éveil musical en école de musique et en structure d’accueil de la petite enfance. J’interviens aussi dans les centres sociaux et les médiathèques du territoire. Pour les écoles de musique, je conçois des cycles dès l’âge d’un an.",
+        note: "Dans ce cadre, les cours d’éveil sont comptabilisés au titre de la formation musicale pour les subventions départementales de la Loire.",
     },
-    conservatory: {
-        ...conservatory, role: "Assistant d’enseignement artistique",
-        description: "Enseignement du saxophone, de la formation musicale et de la musique assistée par ordinateur (MAO).",
-    },
-    community: {
-        ...communitySchools, role: "Saxophone et musiques actuelles",
-        description: "Cours de saxophone et de formation musicale en musiques actuelles.",
-    },
-    independent: {
-        period: "Depuis 2017", role: "Musicien intervenant indépendant", place: "Microentreprise · Jardin Sonore",
-        description: "Ateliers musicaux en structures de petite enfance, en maternelle et en centre de loisirs, ateliers parents-enfants et temps de formation pour les équipes.",
-    },
-    earlyYears: {
-        ...municipalSchool, period: "2015 – 2020", role: "Interventions en petite enfance",
-        description: "Ateliers hebdomadaires en crèches, jardins d’enfants et relais. Ateliers parents enfant et éveil musical dès 2 ans. Création de jardins sonores, d’un festival pour les 0–3 ans et d’ateliers avec des psychomotricien·nes.",
-    },
-    school: {
-        role: "Interventions en milieu scolaire", place: "École Municipale des Enseignements Artistiques (EMEA) de Saint-Genest-Lerpt et école de musique de Craponne",
-        description: "Séquences d'enseignement artistique à l'école à deux intervenants, de la maternelle au CM2. Projets numériques, chorale, etc.",
-    },
-    discovery: {
-        ...conservatory, role: "Éveil musical",
-        description: "Animation des séances d’éveil au conservatoire ainsi que la formation musicale.",
+    families: {
+        role: "Ateliers parents-enfants et médiation culturelle", places: [jardin, earlyYears],
+        description: "J’anime des ateliers parents-enfants en école de musique et en structure d’accueil de la petite enfance. À Saint-Genest-Lerpt, j’ai aussi créé un festival dédié aux 0–3 ans. Dès la première année, ces rendez-vous réguliers permettent aux familles de prendre leur place dans la vie du conservatoire. Faire de la musique ensemble, c’est tisser des liens et donner aux familles l’envie de revenir.",
     },
     teams: {
-        role: "Accompagnement des professionnel·les", place: "Jardin Sonore · Tricastin, Décines, Gignac et ESSSE",
-        description: "Cocréation de séances avec les professionnel·les, conception et animation de temps de formation autour du jeu musical, du lâcher-prise et de la création de supports audio. Initiation des futur·es éducateur·rices de jeunes enfants à l’intervention musicale.",
+        role: "Formation et accompagnement des professionnels",
+        places: [{...jardinSonore, period: "Depuis 2018"}, {name: "Établissements divers", period: "Depuis 2018"}],
+        description: "J’ai notamment initié des professionnels de la petite enfance à l’éveil musical lors de temps forts organisés par des communautés de communes, à Gignac et dans le Tricastin. À l’École Santé Social Sud Est (ESSSE), j’ai accompagné de futurs éducateurs de jeunes enfants dans la découverte de l’intervention musicale.",
+    },
+    school: {
+        role: "Interventions en milieu scolaire", places: [earlyYears, {name: "École de musique de Craponne", period: "2014–2015"}],
+        description: "De la maternelle au CM2, je mène des projets artistiques en classe, seul ou en binôme. Je conçois des séquences pédagogiques autour de la pratique musicale, de la création et de l’usage des outils numériques.",
     },
     shows: {
-        role: "Spectacles jeune public", descriptionLink: {text: "Chant des faunes", url: "https://www.unscarabeedanslapoche.com/le-chant-des-faunes"},
-        description: "Cocréation du Chant des faunes avec la compagnie Un Scarabée dans la poche, ainsi que de divers autres spectacles jeune public : L’Atelier de Zouzou, Rêverie sonore en famille, etc.",
+        role: "Spectacles jeune public",
+        photo: {src: "/images/cv-faunes.jpg", alt: "Mathilde Dambricourt et Emeric Riff sur scène dans Le Chant des faunes", credit: "© Lucile Lapierre"},
+        places: [],
+        description: "Sur scène, je mêle danse, théâtre, saxophone et création sonore sur machines. En 2019, j’ai cocréé Le Chant des faunes avec Mathilde Dambricourt, au sein de la Cie Un Scarabée dans la poche. J’ai aussi créé L’Atelier de Zouzou et Rêverie sonore, une sieste sonore en famille.",
+        projects: [{name: "Découvrir Le Chant des faunes", url: "https://www.unscarabeedanslapoche.com/le-chant-des-faunes"}],
+    },
+    stage: {
+        role: "Jazz et musiques actuelles",
+        photo: {src: "/images/cv-goldman.webp", alt: "Les six musiciens de Let’s Goldman"},
+        places: [],
+        description: "J’ai joué dans de nombreux groupes de jazz et de musiques actuelles, sur scène et en studio.",
+        repertoire: [
+            {name: "Let’s Goldman", url: "https://panelproduction.fr/groupes/let-s-goldman", detail: "Variété · saxophones et piano"},
+            {name: "Mamouth", detail: "Post-rock · MAO et saxophone"},
+            {name: "Loopzilla", url: "https://open.spotify.com/artist/2mOrtxmRtGFGXzMcDL5zKJ", detail: "Saxophones"},
+        ],
+    },
+    instruments: {
+        role: "De la rue aux jardins sonores",
+        photo: {src: "/images/ateliers/bebe-mandoline.webp", position: "center 68%", alt: "Un enfant explore les cordes de la mandoline en atelier"},
+        places: [],
+        description: "Au fil des rencontres et des projets, j’ai acquis une grande expérience en fanfare et en musique de rue. Je me suis également essayé au tango (bandonéon), au bluegrass et à la musique irlandaise (mandoline).\n\nAvec les tout-petits, je joue du ukulélé et je fais sonner toutes sortes d’objets du quotidien.",
+    },
+    saxophone: {
+        role: "Enseignement du saxophone",
+        places: teachingPlaces,
+        description: "Dans les écoles de musique de la Loire, du Rhône et de l’Isère, j’explore avec mes élèves des répertoires allant du classique aux musiques actuelles. Au saxophone comme dans les autres disciplines, je conçois les cursus en lien avec le projet pédagogique de chaque établissement. Dès que possible, je m’appuie sur la pratique collective et la pédagogie de projet.",
+    },
+    music: {
+        role: "Formation musicale", places: teachingPlaces,
+        description: "Pour moi, la formation musicale est au cœur du cursus. C’est une pratique collective commune à tous les élèves. Dès le plus jeune âge, en éveil musical, j’invite les enfants à explorer les sons, à les transformer et à créer ensemble. Au fil des années, nous prenons le temps d’analyser ce que nous créons ou jouons, de nommer les notions abordées et de les relier entre elles.",
+    },
+    computerMusic: {
+        role: "Musique assistée par ordinateur (MAO)", places: [conservatory, school],
+        description: "Assistant d’enseignement artistique au CRC d’Andrézieux-Bouthéon, j’ai conçu et animé des cours de MAO. À Saint-Genest-Lerpt, j’ai poursuivi cet enseignement en l’intégrant aux cours de formation musicale. Les élèves y exploraient la création sonore (paramètres du son, effets…) et s’initiaient aux lutheries électroniques.",
     },
     director: {
-        ...municipalSchool, period: "2012 – 2021", role: "Directeur du service municipal des enseignements artistiques",
-        description: "Création et direction de l’école de musique, danse et théâtre. Encadrement de dix personnes, gestion administrative et communication.",
+        places: [school], role: "Directeur du service municipal des enseignements artistiques",
+        description: "J’ai créé et dirigé l’École municipale des enseignements artistiques (EMEA), inscrite dans le schéma départemental de la Loire. J’y ai encadré une équipe de dix personnes et assuré la gestion administrative et pédagogique, la communication et les relations avec les familles.\nEn musique, en danse et en théâtre, nous avons privilégié les pratiques collectives et la pédagogie de projet. Le coenseignement tenait une place centrale : plusieurs enseignants animaient ensemble un même cours collectif.\nJ’ai développé les interventions en petite enfance et en milieu scolaire, créé un festival pour les 0–3 ans et organisé des masterclasses dans le cadre de la saison culturelle.",
     },
     coordination: {
-        ...conservatory, role: "Coordination pédagogique",
-        description: "Direction du département d’éveil et participation à la réorganisation de la formation musicale autour de projets.",
-    },
-    committee: {
-        role: "Pilotage de la formation musicale", place: "Loire",
-        description: "Participation aux comités de pilotage départementaux de la formation musicale.",
+        places: [conservatory, school], role: "Coordination pédagogique",
+        description: "Au CRC d’Andrézieux-Bouthéon, j’ai dirigé le département d’éveil et contribué à réorganiser la formation musicale autour de projets. À Saint-Genest-Lerpt, j’ai aussi participé aux comités de pilotage de la formation musicale pour le département de la Loire.",
     },
     sound: {
-        period: "2020 – 2022", role: "Objets sonores interactifs", place: "Création pour le jeune public",
-        description: "Conception et programmation d’objets qui transforment un geste en son grâce à l’électronique et au protocole MIDI.",
-    },
-    studio: {
-        role: "Création musicale et vidéo", place: "LoopZilla et Mamouth",
-        description: "Saxophones et MAO en studio avec LoopZilla. Machines, vidéo et création à l’image avec Mamouth.",
+        role: "Objets sonores interactifs", places: [emea, jardinSonore, {name: "Cie Un Scarabée dans la poche"}],
+        projects: [
+            {name: "Table lumineuse MIDI", url: "https://github.com/e-riff/table-lumineuse"},
+            {name: "Déclencheur MIDI du Chant des faunes", url: "https://github.com/e-riff/Midi-Faunes"},
+        ],
+        description: "Depuis 2018, je conçois et programme des objets sonores numériques et interactifs. À l’école, les enfants peuvent modifier le rythme ou la hauteur des sons. Pour les tout-petits, j’ai créé des objets visuels et sonores à explorer dans les jardins sonores. Pour les spectacles de la compagnie Un Scarabée dans la poche, j’ai créé des déclencheurs et des objets interactifs. Je travaille principalement avec des microcontrôleurs (Arduino, ESP) et des cartes Raspberry Pi, le langage C et les protocoles MIDI et DMX.",
     },
     web: {
-        role: "Développement web et mobile", place: "GitHub", url: "https://github.com/e-riff",
-        description: "Après trois ans chez illiwap (2022–2025), je suis aujourd’hui lead développeur chez Novaway.",
+        role: "Développement web et mobile",
+        places: [
+            {name: "illiwap", period: "2022–2025", url: "https://www.illiwap.com/fr"},
+            {name: "Novaway", url: "https://www.novaway.fr/"},
+        ],
+        projects: [
+            {...jardinSonore, name: "Site de Jardin Sonore"},
+            {name: "Site de Panel Production", url: "https://panelproduction.fr/"},
+            {name: "Mon profil GitHub", url: "https://github.com/e-riff"},
+        ],
+        description: "Lead développeur chez Novaway, je conçois et maintiens des sites et des applications web.",
     },
 } satisfies Record<string, CvExperience>;
 
 export const cv = {
     name: "Emeric Riff",
-    roles: ["Musicien intervenant", "Spécialiste de la petite enfance", "Professeur de musique", "Coordinateur pédagogique"],
-    intro: "Ancien directeur d’établissement d’enseignement artistique, professeur d’éveil musical, de formation musicale et de saxophone, je souhaite aujourd’hui proposer à nouveau mes services au sein d’un conservatoire ou d’une école de musique.",
-    earlyYears: "Spécialiste de la petite enfance, je souhaite également contribuer à l’ouverture des établissements d’enseignement artistique aux tout-petits, notamment à travers des ateliers d’éveil musical associant les enfants de 0 à 3 ans et leurs parents.",
+    role: "Professeur de musique, spécialiste de l’éveil musical, du saxophone et de la petite enfance",
+    intro: "Je souhaite proposer mes services aux écoles de musique et conservatoires pour y enseigner, développer des ateliers d’éveil musical et proposer des séances parent-enfant pour les 0-3 ans et leurs familles, dès aujourd'hui mais notamment à partir de la rentrée 2027.",
     birthDate: "1989-08-03",
     born: "Né le",
     years: "ans",
@@ -130,15 +153,16 @@ export const cv = {
     birthMusic: "1989 en musique sur Wikipédia",
     diploma: "Voir le diplôme",
     download: "Télécharger mon CV (PDF)",
+    email: "contact@jardin-sonore.fr",
     contact: "Me contacter",
     message: "M’écrire",
     invitation: "Parlons de votre établissement",
-    prompt: "Vous recherchez un enseignant ou souhaitez construire un projet musical avec votre équipe ? Je serais heureux d’en discuter avec vous.",
+    prompt: "Vous recherchez un enseignant ou souhaitez construire des ateliers réguliers d’éveil musical avec votre équipe pour la rentrée 2027 ? Je serais heureux d’en discuter avec vous.",
     degrees: Object.values(degrees),
     trainingTitle: "Formation et diplômes",
     experienceTitle: "Expériences professionnelles",
     printTrainingTitle: "Formations complémentaires",
-    allTrainingTitle: "Tous les diplômes et formations",
+    allTrainingTitle: "Formations complémentaires",
     mainDegreesTitle: "Diplômes principaux",
     trainingGroups: [
         {title: "Petite enfance", courses: childhoodCourses},
@@ -156,50 +180,37 @@ export const cv = {
         ["Accompagner", "les apprenant·es, les familles, les équipes enseignantes et les professionnel·les de la petite enfance pour faire de la musique une pratique quotidienne."],
         ["Concevoir et coordonner", "des projets pédagogiques et des actions de formation à partir des besoins des équipes et des publics accueillis."],
     ],
+    artistic: {
+        id: "artistique", title: "Parcours artistique",
+        entries: [experiences.shows, experiences.stage, experiences.instruments],
+    },
     digital: {
         id: "numerique", title: "Musique et numérique",
         degrees: [],
         courses: digitalCourses,
-        entries: [experiences.sound, experiences.studio, experiences.web],
+        entries: [experiences.sound, experiences.web],
     },
     areas: [
         {
-            id: "eveil", title: "Intervention musicale et éveil",
-            summary: "En crèche ou en école de musique, la petite enfance est au cœur de ma pratique depuis plus de dix ans. J’interviens auprès des tout-petits et accompagne les équipes pédagogiques dans la construction d’un parcours d’éveil musical cohérent, en y associant pleinement les familles.",
+            id: "eveil", title: "Éveil musical et interventions", label: "Éveil musical",
+            summary: "À Saint-Genest-Lerpt, j’ai animé des ateliers hebdomadaires en petite enfance et créé un festival pour les 0–3 ans. Avec Jardin Sonore, je conçois aujourd’hui des cycles d’éveil musical avec les équipes et les familles.",
             degrees: [degrees.childhood, degrees.music, degrees.education],
             courses: childhoodCourses,
-            entries: [experiences.independent, experiences.earlyYears, experiences.school, experiences.discovery, experiences.teams, experiences.shows],
+            entries: [experiences.awakening, experiences.families, experiences.teams, experiences.school],
         },
         {
-            id: "enseignement", title: "Enseignement artistique",
+            id: "enseignement", title: "Enseignement artistique", label: "Enseignement",
             summary: "Éveil, formation musicale, instrument… L’essentiel pour moi reste la pratique collective, l’échange et la création. Faire de la musique ensemble, partager l’instant. Et avec la lutherie électronique, même l’instrument peut s’inventer !",
             degrees: [degrees.saxophone, degrees.music, degrees.education],
             courses: musicCourses,
-            entries: [experiences.teaching, experiences.conservatory, experiences.community],
+            entries: [experiences.saxophone, experiences.music, experiences.computerMusic],
         },
         {
-            id: "direction", title: "Direction et coordination pédagogique",
+            id: "direction", title: "Direction et coordination pédagogique", label: "Direction",
             summary: "Diriger une école d’arts m’a appris l’importance de l’ancrage territorial et de la relation aux publics. Depuis ma licence en sciences de l’éducation, je cultive également un intérêt particulier pour l’ingénierie de formation et la conception de projets pédagogiques.",
             degrees: [degrees.education],
             courses: managementCourses,
-            entries: [experiences.director, experiences.coordination, experiences.committee],
+            entries: [experiences.director, experiences.coordination],
         },
-    ],
-    printExperiences: [
-        experiences.independent,
-        {
-            ...experiences.director,
-            description: "Direction d’une équipe de dix personnes (musique, danse et théâtre). Enseignement du saxophone et de la formation musicale. Interventions scolaires jusqu’au CM2 et en petite enfance (2015–2020).",
-        },
-        {
-            ...experiences.conservatory,
-            description: "Saxophone, formation musicale, éveil et MAO. Direction du département d’éveil et réorganisation de la formation musicale par projets.",
-        },
-        {...experiences.community, description: "Cours de saxophone, formation musicale, éveil et interventions scolaires du CP au CM2."},
-    ],
-    printProjectsTitle: "Création et transmission",
-    printProjects: [
-        experiences.committee, experiences.teams, experiences.shows,
-        experiences.sound, experiences.studio, experiences.web,
     ],
 };

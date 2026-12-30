@@ -3,6 +3,7 @@
 import {Bars3Icon, ChevronDownIcon, UserCircleIcon, XMarkIcon} from "@heroicons/react/24/outline";
 import {JSX, useEffect, useRef, useState} from "react";
 import Link from "next/link";
+import {usePathname} from "next/navigation";
 import BrandLogo from "@/components/BrandLogo";
 import Button from "@/components/Button";
 import {useTranslations} from "@/i18n/translations-provider";
@@ -17,6 +18,7 @@ export default function Header(): JSX.Element {
     const [menuOpen, setMenuOpen] = useState<boolean>(false);
     const dictionary = useTranslations();
     const content = dictionary.header;
+    const contactHref = usePathname() === "/cv" ? "#contact" : "/#contact";
 
     useEffect(() => {
         const onScroll = (): void => setScrolled(window.scrollY > 24);
@@ -83,7 +85,7 @@ export default function Header(): JSX.Element {
                                 {content.discoverLinks.map((item) => <Link className="block rounded-lg px-4 py-3 font-sans text-sm font-semibold text-on-surface-variant hover:bg-primary/10 hover:text-primary" href={item.href} key={item.href} onClick={() => setDiscoverOpen(false)}>{item.label}</Link>)}
                             </div>
                         </div> : null}
-                        <Button className="px-5 py-2 xl:px-6" href="/#contact">{content.reserveCta}</Button>
+                        <Button className="px-5 py-2 xl:px-6" href={contactHref}>{content.reserveCta}</Button>
                         <Link
                             aria-label={content.portalLink}
                             className="rounded-full p-2 text-on-surface-variant transition hover:bg-primary/10 hover:text-primary"
@@ -127,7 +129,7 @@ export default function Header(): JSX.Element {
                     </Link>
                     <Link
                         className="mt-2 inline-flex w-full items-center justify-center rounded-full border border-primary bg-primary px-6 py-3 font-sans text-sm font-bold tracking-wider text-on-primary soft-shadow transition duration-200 hover:-translate-y-0.5 hover:bg-primary-container"
-                        href="/#contact"
+                        href={contactHref}
                         onClick={() => setMenuOpen(false)}
                     >
                         {content.reserveCta}

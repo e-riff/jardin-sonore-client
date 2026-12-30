@@ -7,31 +7,73 @@
 .target {
     position: absolute;
     cursor: pointer;
-    border-radius: 30%;
-    transition: box-shadow .2s;
-    &[data-area="enseignement"] { inset: 14% 72% 54% 13%; }
-    &[data-area="direction"] { inset: 20% 42% 34% 32%; }
-    &[data-area="eveil"] { inset: 59% 67% 12% 7%; }
+    border-radius: 25%;
+    /* Coordinates within the hit area, from the label to the object. */
+    &[data-area="enseignement"] {
+        inset: 14% 72% 54% 13%;
+        --label-x: -6%; --label-y: -17%;
+        --point-x: 37%; --point-y: 45%;
+    }
+    &[data-area="direction"] {
+        inset: 20% 42% 34% 32%;
+        --label-x: 82%; --label-y: -23%;
+        --point-x: 64%; --point-y: 15%;
+    }
+    &[data-area="eveil"] {
+        inset: 59% 67% 12% 7%;
+        --label-x: 138%; --label-y: 91%;
+        --point-x: 74%; --point-y: 32%;
+    }
+}
+.target svg {
+    position: absolute;
+    left: var(--label-x);
+    top: var(--label-y);
+    width: max(var(--point-x) - var(--label-x), var(--label-x) - var(--point-x));
+    height: max(var(--point-y) - var(--label-y), var(--label-y) - var(--point-y));
+    transform-origin: top left;
+    stroke: var(--tone);
+    stroke-width: 2px;
+    filter: drop-shadow(0 1px 1px white);
+}
+.target[data-area="direction"] svg { transform: scaleX(-1); }
+.target[data-area="eveil"] svg { transform: scale(-1); }
+.target::before, .target span {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    border-radius: 2rem;
+    box-shadow: 0 3px 12px #48280b26;
+}
+.target::before {
+    content: "";
+    z-index: 1;
+    left: var(--point-x);
+    top: var(--point-y);
+    width: .85rem;
+    height: .85rem;
+    border: 2px solid white;
+    background: var(--tone);
 }
 .target span {
-    position: absolute;
-    left: 50%;
-    top: 0;
-    transform: translate(-50%, -60%);
-    background: white;
-    padding: .65rem 1rem;
-    border-radius: 2rem;
-    width: max-content; max-width: min(24vw, 255px); text-wrap: balance; line-height: 1.25;
+    left: var(--label-x);
+    top: var(--label-y);
+    display: flex;
+    align-items: center;
+    gap: .45em;
+    width: max-content;
+    padding: .5em .85em;
+    border: 1px solid var(--tone);
+    background: var(--color-background);
     font-size: clamp(.8rem, 1.5vw, 1rem);
+    line-height: 1.25;
     font-weight: 600;
-    box-shadow: 0 3px 14px #48280b26;
     transition: background .2s;
 }
-.target[data-area="eveil"] span { top: 100%; transform: translate(-50%, -25%); }
-.target[aria-expanded="true"], .target:focus-visible {
-    box-shadow: 0 0 24px #fff9, inset 0 0 24px #fff9;
-    span { color: white; background: var(--tone); }
+.target[aria-expanded="true"] span, .target:hover span {
+    color: white;
+    background: var(--tone);
 }
+.target:focus-visible span { outline: 3px solid var(--tone); outline-offset: 3px; }
 .detail {
     position: relative;
     background: var(--color-background);
@@ -56,40 +98,31 @@
     font-weight: 600;
 }
 .experiences:hover { background: color-mix(in srgb, var(--tone) 88%, black); }
-.dialog {
-    position: fixed;
-    inset: 0 0 auto;
-    margin-inline: auto;
-    width: min(27rem, 100% - 2rem);
-    max-height: calc(100dvh - 2rem);
-    /* Keep the card over the photo and inside the visible viewport. */
-    transform: translateY(clamp(1rem, var(--image-center) - 50%, 100dvh - 100% - 1rem));
-    border-radius: 1.5rem;
-    background: var(--color-background);
-    overscroll-behavior: contain;
-}
-.dialog::backdrop { background: rgb(40 28 20 / 30%); }
-:global(html):has(.dialog[open]) { overflow: hidden; }
-
 @keyframes reveal { from { opacity: 0; transform: translateY(5px); } }
-@media (min-width: 768px) {
-    .target[data-area="enseignement"] span { left: 30%; }
-    .target[data-area="direction"] span { left: 50%; }
-    .target span { padding-inline: .65rem; }
-}
 @media (min-width: 768px) and (max-width: 900px) {
     .detail { padding: 1rem; }
     .detail h2 { font-size: 1.125rem; line-height: 1.2; }
 }
 @media (max-width: 767px) {
-    .target span { max-width: 43vw; padding: .5rem; font-size: .75rem; }
-    .target[data-area="enseignement"] span { left: 60%; transform: translate(-50%, -30%); }
-    .target[data-area="direction"] span { top: 25%; }
-    .target[data-area="eveil"] span { transform: translate(-50%, -55%); }
-    .target[data-area="enseignement"] { inset: 8% 59% 64% 12%; }
-    .target[data-area="direction"] { inset: 24% 6% 35% 44%; }
-    .target[data-area="eveil"] { inset: 66% 38% 8% 10%; }
-
+    .target span { font-size: clamp(.75rem, 3.5vw, 1rem); }
+    .target[data-area="enseignement"] {
+        inset: 8% 59% 64% 12%;
+        --label-x: 150%; --label-y: -4%;
+        --point-x: 46%; --point-y: 30%;
+    }
+    .target[data-area="direction"] {
+        inset: 24% 6% 35% 44%;
+        --label-x: 74%; --label-y: 126%;
+        --point-x: 69%; --point-y: 72%;
+    }
+    .target[data-area="eveil"] {
+        inset: 66% 38% 8% 10%;
+        --label-x: 24%; --label-y: -54%;
+        --point-x: 40%; --point-y: 20%;
+    }
+    .target[data-area="enseignement"] svg { transform: scaleX(-1); }
+    .target[data-area="direction"] svg { transform: scale(-1); }
+    .target[data-area="eveil"] svg { transform: none; }
 }
 @media (prefers-reduced-motion: reduce) {
     .detail, .target, .target span { animation: none; transition: none; }

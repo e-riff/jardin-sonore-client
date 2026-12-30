@@ -14,7 +14,7 @@ interface CvSectionProps {
 export default function CvSection({id, title, color, children, defaultExpanded = true}: CvSectionProps) {
     const [expanded, setExpanded] = useState(defaultExpanded);
 
-    return <section id={id} className={`mt-12 ${color}`}>
+    return <section id={id} className={`mt-12 scroll-mt-24 ${color}`}>
         <h2 className="font-serif text-2xl font-semibold sm:text-3xl">
             <button type="button" className="flex w-full items-center justify-between gap-4 border-b border-current/25 pb-3 text-left print:border-0 print:pb-0"
                     aria-expanded={expanded} aria-controls={`${id}-content`} onClick={() => setExpanded(!expanded)}>
