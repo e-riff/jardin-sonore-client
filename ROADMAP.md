@@ -1,5 +1,23 @@
 # Roadmap Jardin Sonore
 
+## Annuaire — rattacher une personne à plusieurs structures
+
+Permettre de conserver plusieurs rattachements sur une même fiche personne, sans doublon et sans perdre les liens existants. Faire évoluer le modèle actuel qui ne prévoit qu’une structure par personne.
+
+- Sur la fiche structure, ajouter un bouton « Ajouter une personne existante ».
+- Sur la fiche personne, ajouter un bouton « Ajouter une structure ».
+- Vérifier qu’un ajout depuis chaque écran apparaît sur les deux fiches et qu’un même lien ne peut pas être ajouté deux fois.
+
+## À reprendre prochainement — fréquentation avec Matomo
+
+Choix utilisateur du 7 décembre 2026 : utiliser **Matomo auto-hébergé sur le cPanel o2switch existant**, sans abonnement ni extension payante nécessaire. Installation différée ; la complexité technique n'est pas un frein. Conserver Google Search Console pour la visibilité dans Google.
+
+- **Première étape :** vérifier la compatibilité réelle de l'hébergement (versions PHP et MySQL/MariaDB, extensions PHP, mémoire, stockage et cron). Aucune installation effectuée à ce stade.
+- **Installation envisagée :** sous-domaine dédié, base et utilisateur SQL séparés, accès administrateur protégé, archivage périodique par cron, sauvegardes et mises à jour.
+- **Premier périmètre :** fréquentation des pages publiques et des articles, visites/pages vues, classement des articles et évolution par période. Prévoir l'intégration aux navigations Next.js sans doubles comptages et l'exclusion des visites de recette/administration.
+- **Confidentialité :** viser une configuration de mesure d'audience limitée répondant aux conditions d'exemption de consentement, à vérifier lors du cadrage ; prévoir information des visiteurs, opposition et durées de conservation adaptées. Le suivi marketing des campagnes newsletter et des conversions reste à décider séparément, sans le présumer couvert par cette exemption.
+- **Reprise :** contrôler l'hébergement, préciser le périmètre et la configuration, puis préparer l'installation et l'intégration. Les statistiques commenceront à l'activation ; ne pas promettre de reconstituer les parcours passés.
+
 ## Articles publics et intégration newsletter/MCP
 
 Articles V1 déployés le 2 décembre : `193375a7`, tag `deploy-articles-v1-20261202-01`, puis vignettes de couverture à gauche dans la liste sous `34393762`, tag `deploy-articles-cover-thumbnails-20261202-01`. La migration `Version20261202073945` est appliquée en production. L’éditeur, les aperçus, les pages publiques, la pagination et le sitemap sont livrés. Le contenu de démonstration local n’a pas été transféré par le déploiement.
@@ -523,7 +541,7 @@ Ces idées restent visibles sans être décidées pour le prochain lot.
 | Historique et tri des recommandations d’e-mail. | Déployé le 26 novembre sous `deploy-mailing-recommendations-20261126-01`. | UUID binaires convertis à la lecture ; dates d’utilisation existantes retrouvées, date de création et tri décroissant affichés. |
 | Performance et contrats du portail ; cohérence de l'édition du profil. | Réduire les appels inutiles, fiabiliser les données affichées et clarifier les succès partiels. | Mesurer les chargements, typer les séquences exposées par l'API et couvrir l'échec après enregistrement de l'avatar. |
 | Découpage du contrôleur de séance et frontières Doctrine. | Rendre les évolutions plus simples et plus sûres. | Extraire par responsabilités, selon les [frontières documentées](jardin-sonore-backend/docs/architecture-boundaries.md), sans refonte générale. |
-| Finitions du compositeur et du PDF A4. | Clos pour le moment à la demande de l’utilisateur le 26 novembre. | Aucune suite prévue ; reprendre uniquement sur un besoin nouveau. |
+| Revoir les PDF A4 des séances. | Prendre le CV comme référence pour la hiérarchie des titres, les couleurs et les espacements. | Vérifier la lisibilité et les sauts de page sur des séances de longueurs différentes. Le compositeur reste hors périmètre. |
 | Création et édition des séances et familles via le MCP. | Permettre à l'assistant de retrouver les familles et variantes, puis d'aider à préparer et modifier leurs séances. | Écritures derrière un verrou désactivé par défaut, séances en brouillon seulement, sans rattachement d'établissement. Le worker PDF enregistre uniquement le document de la génération en cours. Recette client : vérifier la demande de confirmation avant chaque écriture. |
 | Édition structurée des paroles et indications des éléments libres de séance. | Associer explicitement chaque ligne de paroles à ses indications, comme dans le répertoire. | Évolution différée demandée le 18 novembre : conserver pour l’instant les deux champs multiligne. Leur appariement par numéro de ligne est déployé, sans migration ; une future édition en blocs séparés reste à concevoir. |
 | Synchronisation éventuelle du PDF canonique vers Google Drive. | Retrouver le document courant dans l'espace de travail partagé. | Clarifier le besoin et les droits d'accès ; conserver le PDF local comme référence disponible. |
