@@ -45,6 +45,7 @@ export interface CvExperience {
     role: string;
     places: {name: string; period?: string; url?: string}[];
     description: string;
+    summary?: string;
     note?: string;
     projects?: {name: string; url: string}[];
     photo?: {src: string; alt: string; position?: string; credit?: string};
@@ -54,33 +55,39 @@ export interface CvExperience {
 const experiences = {
     awakening: {
         role: "Éveil et intervention musicale en petite enfance", places: [jardin, earlyYears, conservatory],
+        summary: "En école de musique, je conçois des cycles d’éveil dès l’âge d’un an et j’interviens aussi en structure petite enfance, en centre social et en médiathèque.",
         description: "J’anime des ateliers réguliers d’éveil musical en école de musique et en structure d’accueil de la petite enfance. J’interviens aussi dans les centres sociaux et les médiathèques du territoire. Pour les écoles de musique, je conçois des cycles dès l’âge d’un an.",
         note: "Dans ce cadre, les cours d’éveil sont comptabilisés au titre de la formation musicale pour les subventions départementales de la Loire.",
     },
     families: {
         role: "Ateliers parents-enfants et médiation culturelle", places: [jardin, earlyYears],
+        summary: "À Saint-Genest-Lerpt, les ateliers parents-enfants et le festival que j’ai créé pour les 0–3 ans invitent les familles à faire de la musique ensemble dès la première année.",
         description: "J’anime des ateliers parents-enfants en école de musique et en structure d’accueil de la petite enfance. À Saint-Genest-Lerpt, j’ai aussi créé un festival dédié aux 0–3 ans. Dès la première année, ces rendez-vous réguliers permettent aux familles de prendre leur place dans la vie du conservatoire. Faire de la musique ensemble, c’est tisser des liens et donner aux familles l’envie de revenir.",
     },
     teams: {
         role: "Formation et accompagnement des professionnels",
         places: [{...jardinSonore, period: "Depuis 2018"}, {name: "Établissements divers", period: "Depuis 2018"}],
+        summary: "À Gignac et dans le Tricastin, j’ai formé des professionnels à l’éveil musical et j’ai accompagné de futurs éducateurs à l’ESSSE.",
         description: "J’ai notamment initié des professionnels de la petite enfance à l’éveil musical lors de temps forts organisés par des communautés de communes, à Gignac et dans le Tricastin. À l’École Santé Social Sud Est (ESSSE), j’ai accompagné de futurs éducateurs de jeunes enfants dans la découverte de l’intervention musicale.",
     },
     school: {
         role: "Interventions en milieu scolaire", places: [earlyYears, {name: "École de musique de Craponne", period: "2014–2015"}],
+        summary: "De la maternelle au CM2, je mène des projets de création musicale en classe, seul ou en binôme.",
         description: "De la maternelle au CM2, je mène des projets artistiques en classe, seul ou en binôme. Je conçois des séquences pédagogiques autour de la pratique musicale, de la création et de l’usage des outils numériques.",
     },
     shows: {
         role: "Spectacles jeune public",
         photo: {src: "/images/cv-faunes.jpg", alt: "Mathilde Dambricourt et Emeric Riff sur scène dans Le Chant des faunes", credit: "© Lucile Lapierre"},
         places: [],
+        summary: "Je mêle danse, théâtre, saxophone et création sonore dans des spectacles pour les familles.",
         description: "Sur scène, je mêle danse, théâtre, saxophone et création sonore sur machines. En 2019, j’ai cocréé Le Chant des faunes avec Mathilde Dambricourt, au sein de la Cie Un Scarabée dans la poche. J’ai aussi créé L’Atelier de Zouzou et Rêverie sonore, une sieste sonore en famille.",
         projects: [{name: "Découvrir Le Chant des faunes", url: "https://www.unscarabeedanslapoche.com/le-chant-des-faunes"}],
     },
     stage: {
         role: "Jazz et musiques actuelles",
-        photo: {src: "/images/cv-goldman.webp", alt: "Les six musiciens de Let’s Goldman"},
+        photo: {src: "/images/cv-concert.jpg", position: "center 37%", alt: "Emeric Riff au saxophone aux côtés d’un guitariste en concert"},
         places: [],
+        summary: "J’ai joué dans des groupes de jazz et de musiques actuelles sur scène et en studio.",
         description: "J’ai joué dans de nombreux groupes de jazz et de musiques actuelles, sur scène et en studio.",
         repertoire: [
             {name: "Let’s Goldman", url: "https://panelproduction.fr/groupes/let-s-goldman", detail: "Variété · saxophones et piano"},
@@ -89,30 +96,36 @@ const experiences = {
         ],
     },
     instruments: {
-        role: "De la rue aux jardins sonores",
-        photo: {src: "/images/ateliers/bebe-mandoline.webp", position: "center 68%", alt: "Un enfant explore les cordes de la mandoline en atelier"},
+        role: "Des arts de rue aux jardins sonores",
+        photo: {src: "/images/ateliers/bebe-mandoline.webp", position: "center 27%", alt: "Un enfant explore les cordes de la mandoline en atelier"},
         places: [],
+        summary: "De la fanfare aux ateliers pour tout-petits, je passe du saxophone au ukulélé et aux objets du quotidien.",
         description: "Au fil des rencontres et des projets, j’ai acquis une grande expérience en fanfare et en musique de rue. Je me suis également essayé au tango (bandonéon), au bluegrass et à la musique irlandaise (mandoline).\n\nAvec les tout-petits, je joue du ukulélé et je fais sonner toutes sortes d’objets du quotidien.",
     },
     saxophone: {
         role: "Enseignement du saxophone",
         places: teachingPlaces,
+        summary: "Dans les écoles de la Loire, du Rhône et de l’Isère, mes élèves abordent au saxophone le classique et les musiques actuelles à travers des projets collectifs.",
         description: "Dans les écoles de musique de la Loire, du Rhône et de l’Isère, j’explore avec mes élèves des répertoires allant du classique aux musiques actuelles. Au saxophone comme dans les autres disciplines, je conçois les cursus en lien avec le projet pédagogique de chaque établissement. Dès que possible, je m’appuie sur la pratique collective et la pédagogie de projet.",
     },
     music: {
         role: "Formation musicale", places: teachingPlaces,
+        summary: "Dès l’éveil, les élèves transforment les sons et inventent ensemble, puis apprennent à nommer les notions musicales à partir de ce qu’ils jouent.",
         description: "Pour moi, la formation musicale est au cœur du cursus. C’est une pratique collective commune à tous les élèves. Dès le plus jeune âge, en éveil musical, j’invite les enfants à explorer les sons, à les transformer et à créer ensemble. Au fil des années, nous prenons le temps d’analyser ce que nous créons ou jouons, de nommer les notions abordées et de les relier entre elles.",
     },
     computerMusic: {
         role: "Musique assistée par ordinateur (MAO)", places: [conservatory, school],
+        summary: "J’ai initié les élèves à la création sonore sur ordinateur et aux instruments électroniques.",
         description: "Assistant d’enseignement artistique au CRC d’Andrézieux-Bouthéon, j’ai conçu et animé des cours de MAO. À Saint-Genest-Lerpt, j’ai poursuivi cet enseignement en l’intégrant aux cours de formation musicale. Les élèves y exploraient la création sonore (paramètres du son, effets…) et s’initiaient aux lutheries électroniques.",
     },
     director: {
         places: [school], role: "Directeur du service municipal des enseignements artistiques",
+        summary: "J’ai créé et dirigé l’EMEA de Saint-Genest-Lerpt, où j’ai encadré une équipe de dix personnes.",
         description: "J’ai créé et dirigé l’École municipale des enseignements artistiques (EMEA), inscrite dans le schéma départemental de la Loire. J’y ai encadré une équipe de dix personnes et assuré la gestion administrative et pédagogique, la communication et les relations avec les familles.\nEn musique, en danse et en théâtre, nous avons privilégié les pratiques collectives et la pédagogie de projet. Le coenseignement tenait une place centrale : plusieurs enseignants animaient ensemble un même cours collectif.\nJ’ai développé les interventions en petite enfance et en milieu scolaire, créé un festival pour les 0–3 ans et organisé des masterclasses dans le cadre de la saison culturelle.",
     },
     coordination: {
         places: [conservatory, school], role: "Coordination pédagogique",
+        summary: "J’ai dirigé le département d’éveil du conservatoire et contribué à réorganiser la formation musicale autour de projets.",
         description: "Au CRC d’Andrézieux-Bouthéon, j’ai dirigé le département d’éveil et contribué à réorganiser la formation musicale autour de projets. À Saint-Genest-Lerpt, j’ai aussi participé aux comités de pilotage de la formation musicale pour le département de la Loire.",
     },
     sound: {
@@ -121,6 +134,7 @@ const experiences = {
             {name: "Table lumineuse MIDI", url: "https://github.com/e-riff/table-lumineuse"},
             {name: "Déclencheur MIDI du Chant des faunes", url: "https://github.com/e-riff/Midi-Faunes"},
         ],
+        summary: "Depuis 2018, je conçois et programme des objets sonores pour les ateliers et les spectacles.",
         description: "Depuis 2018, je conçois et programme des objets sonores numériques et interactifs. À l’école, les enfants peuvent modifier le rythme ou la hauteur des sons. Pour les tout-petits, j’ai créé des objets visuels et sonores à explorer dans les jardins sonores. Pour les spectacles de la compagnie Un Scarabée dans la poche, j’ai créé des déclencheurs et des objets interactifs. Je travaille principalement avec des microcontrôleurs (Arduino, ESP) et des cartes Raspberry Pi, le langage C et les protocoles MIDI et DMX.",
     },
     web: {
@@ -141,27 +155,28 @@ const experiences = {
 export const cv = {
     name: "Emeric Riff",
     role: "Professeur de musique, spécialiste de l’éveil musical, du saxophone et de la petite enfance",
-    intro: "Je souhaite proposer mes services aux écoles de musique et conservatoires pour y enseigner, développer des ateliers d’éveil musical et proposer des séances parent-enfant pour les 0-3 ans et leurs familles, dès aujourd'hui mais notamment à partir de la rentrée 2027.",
+    intro: "Musicien, pédagogue et intervenant, je souhaite proposer mes services aux écoles de musique et conservatoires pour y enseigner, développer des ateliers d’éveil musical et proposer des séances parent-enfant.",
     birthDate: "1989-08-03",
     born: "Né le",
     years: "ans",
     location: "Saint-Chamond (42)",
     map: "Ouvrir dans Google Maps",
     about: "Faire connaissance",
-    bio: "Saxophoniste, j’aime aussi faire de la musique avec des objets du quotidien. En atelier, un geste d’enfant suffit souvent à lancer un jeu que tout le groupe reprend.",
     photo: "Emeric Riff au ukulélé en atelier",
     birthMusic: "1989 en musique sur Wikipédia",
     diploma: "Voir le diplôme",
+    fullResume: "Retrouvez mon CV complet en ligne",
     download: "Télécharger mon CV (PDF)",
     email: "contact@jardin-sonore.fr",
     contact: "Me contacter",
     message: "M’écrire",
     invitation: "Parlons de votre établissement",
-    prompt: "Vous recherchez un enseignant ou souhaitez construire des ateliers réguliers d’éveil musical avec votre équipe pour la rentrée 2027 ? Je serais heureux d’en discuter avec vous.",
+    prompt: "Vous recherchez un enseignant ou souhaitez construire des ateliers réguliers d’éveil musical avec votre équipe ? Je serais heureux d’en discuter avec vous.",
     degrees: Object.values(degrees),
     trainingTitle: "Formation et diplômes",
     experienceTitle: "Expériences professionnelles",
-    printTrainingTitle: "Formations complémentaires",
+    printTrainingTitle: "Sélection de formations complémentaires",
+    printCourses: [...childhoodCourses, ...musicCourses],
     allTrainingTitle: "Formations complémentaires",
     mainDegreesTitle: "Diplômes principaux",
     trainingGroups: [
@@ -193,7 +208,7 @@ export const cv = {
     areas: [
         {
             id: "eveil", title: "Éveil musical et interventions", label: "Éveil musical",
-            summary: "À Saint-Genest-Lerpt, j’ai animé des ateliers hebdomadaires en petite enfance et créé un festival pour les 0–3 ans. Avec Jardin Sonore, je conçois aujourd’hui des cycles d’éveil musical avec les équipes et les familles.",
+            summary: "C'est le coeur de mon expérience. Dans de nombreuses écoles et avec le Jardin Sonore, j’anime des ateliers en petite enfance et j'ai créé un festival pour les 0–3 ans. Je conçois aujourd’hui des cycles d’éveil musical avec les équipes et les familles.",
             degrees: [degrees.childhood, degrees.music, degrees.education],
             courses: childhoodCourses,
             entries: [experiences.awakening, experiences.families, experiences.teams, experiences.school],
