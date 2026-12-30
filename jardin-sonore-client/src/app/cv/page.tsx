@@ -93,13 +93,14 @@ export default function CvPage() {
                     <div className="flex-1">
                         <h1 className="font-serif text-4xl font-semibold text-secondary sm:text-6xl">{cv.name}</h1>
                         <p className="mt-2 font-serif text-lg font-semibold">{cv.role}</p>
-                        <div className="mt-2 flex flex-wrap gap-4 text-sm font-semibold text-secondary">
+                        <div className="mt-2 flex flex-wrap gap-4 text-sm font-semibold text-secondary print:gap-2">
                             <a className="hidden underline underline-offset-4 md:inline print:inline" href="https://fr.wikipedia.org/wiki/1989_en_musique"
                                target="_blank" rel="noreferrer" title={cv.birthMusic} aria-label={`${age} ${cv.years} · ${cv.birthMusic}`}>{age} {cv.years}</a>
                             <a className="inline-flex items-center gap-1 underline underline-offset-4" title={cv.map}
                                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(cv.location)}`} target="_blank" rel="noreferrer">
                                 <MapPinIcon className="size-4" aria-hidden />{cv.location}
                             </a>
+                            <a className="hidden underline print:inline" href={`mailto:${cv.email}`}>{cv.email}</a>
                         </div>
                     </div>
                 </div>
