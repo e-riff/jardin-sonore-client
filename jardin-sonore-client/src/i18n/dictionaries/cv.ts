@@ -56,13 +56,13 @@ const experiences = {
     awakening: {
         role: "Éveil et intervention musicale en petite enfance", places: [jardin, earlyYears, conservatory],
         summary: "En école de musique, je conçois des cycles d’éveil dès l’âge d’un an et j’interviens aussi en structure petite enfance, en centre social et en médiathèque.",
-        description: "J’anime des ateliers réguliers d’éveil musical en école de musique et en structure d’accueil de la petite enfance. J’interviens aussi dans les centres sociaux et les médiathèques du territoire. Pour les écoles de musique, je conçois des cycles dès l’âge d’un an.",
+        description: "Je propose des ateliers réguliers d’éveil musical en école de musique et en structure d’accueil de la petite enfance. J’interviens aussi dans les centres sociaux et les médiathèques du territoire. Pour les écoles de musique, je conçois des cycles dès l’âge d’un an.",
         note: "Dans ce cadre, les cours d’éveil sont comptabilisés au titre de la formation musicale pour les subventions départementales de la Loire.",
     },
     families: {
         role: "Ateliers parents-enfants et médiation culturelle", places: [jardin, earlyYears],
         summary: "À Saint-Genest-Lerpt, les ateliers parents-enfants et le festival que j’ai créé pour les 0–3 ans invitent les familles à faire de la musique ensemble dès la première année.",
-        description: "J’anime des ateliers parents-enfants en école de musique et en structure d’accueil de la petite enfance. À Saint-Genest-Lerpt, j’ai aussi créé un festival dédié aux 0–3 ans. Dès la première année, ces rendez-vous réguliers permettent aux familles de prendre leur place dans la vie du conservatoire. Faire de la musique ensemble, c’est tisser des liens et donner aux familles l’envie de revenir.",
+        description: "J’anime des ateliers parents-enfants en école de musique et dans des structures diverses. À Saint-Genest-Lerpt, j’ai aussi créé un festival dédié aux 0–3 ans. Dès la première année, ces rendez-vous réguliers permettent aux familles de prendre leur place dans la vie du conservatoire. Faire de la musique ensemble, c’est tisser des liens et donner aux familles l’envie de revenir.",
     },
     teams: {
         role: "Formation et accompagnement des professionnels",

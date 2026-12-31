@@ -33,7 +33,9 @@ final readonly class TwigNewsletterRenderer implements NewsletterRendererInterfa
     {
         $template = $this->resolveTemplate($mailingCampaign->getTemplateKey());
         $activeRecommendations = $mailingCampaign->getVisibleRecommendations();
-        $heroImagePath = $mailingCampaign->getBannerImagePath() ?? self::DEFAULT_BANNER_IMAGE_PATH;
+        $heroImagePath = MailingCampaignType::OUTREACH === $mailingCampaign->getCampaignType()
+            ? null
+            : ($mailingCampaign->getBannerImagePath() ?? self::DEFAULT_BANNER_IMAGE_PATH);
         $formattedMainText = $this->newsletterMainTextFormatter->format($mailingCampaign->getMainText());
         $introBlocks = $this->formatIntroBlocks($mailingCampaign->getIntroBlocks(), MailingCampaignStatus::DELIVERY_SENT === $mailingCampaign->getStatus());
         $introText = null === $introBlocks

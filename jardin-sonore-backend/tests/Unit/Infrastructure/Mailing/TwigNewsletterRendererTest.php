@@ -109,6 +109,18 @@ final class TwigNewsletterRendererTest extends TestCase
         self::assertMatchesRegularExpression('/class="mailing-intro-split-cell"[^>]*valign="middle"[^>]*vertical-align:middle/', $rendered->html);
     }
 
+    public function testOutreachOmitsEvenACustomBanner(): void
+    {
+        $content = MailingCampaignContent::fromInitialBlocks(MailingCampaignType::OUTREACH, [
+            ['id' => 'p', 'kind' => 'paragraph', 'text' => 'Proposition'],
+        ]);
+        $rendered = $this->renderCampaign('Objet', null, '', structuredContent: $content, campaignType: MailingCampaignType::OUTREACH, bannerImagePath: 'custom.webp');
+
+        self::assertNull($rendered->bannerImagePath);
+        self::assertStringNotContainsString('<img', $rendered->html);
+        self::assertStringContainsString('Proposition', $rendered->html);
+    }
+
     public function testNewsletterHidesDisabledSectionsInHtmlTextAndPreheader(): void
     {
         $rendered = $this->renderCampaign('Objet', null, '', recommendations: [new MailingRecommendation('Hidden book', null, 'Hidden recommendation', 1)], structuredContent: MailingCampaignContent::fromArray([
@@ -120,6 +132,7 @@ final class TwigNewsletterRendererTest extends TestCase
                 'recommendations' => ['enabled' => false, 'blocks' => []],
             ],
         ]));
+        self::assertStringContainsString('images/mailing/default-banner.webp', $rendered->html);
         self::assertStringContainsString('Visible idea', $rendered->html);
         self::assertStringContainsString('Visible idea', $rendered->text);
         self::assertSame('Visible idea', $rendered->preheader);
@@ -170,7 +183,7 @@ final class TwigNewsletterRendererTest extends TestCase
      * @param list<array<string, mixed>>|null $introBlocks
      * @param list<MailingRecommendation>     $recommendations
      */
-    private function renderCampaign(string $emailSubject, ?string $subtitle, string $mainText, ?array $introBlocks = null, ?string $preheader = null, array $recommendations = [], ?MailingCampaignContent $structuredContent = null, ?ArticleRepositoryInterface $articleRepository = null): RenderedNewsletter
+    private function renderCampaign(string $emailSubject, ?string $subtitle, string $mainText, ?array $introBlocks = null, ?string $preheader = null, array $recommendations = [], ?MailingCampaignContent $structuredContent = null, ?ArticleRepositoryInterface $articleRepository = null, MailingCampaignType $campaignType = MailingCampaignType::NEWSLETTER, ?string $bannerImagePath = null): RenderedNewsletter
     {
         $twig = new Environment(new FilesystemLoader(__DIR__ . '/../../../../templates'));
         $twig->addFunction(new TwigFunction('asset', static fn (string $path): string => "/{$path}"));
@@ -187,8 +200,9 @@ final class TwigNewsletterRendererTest extends TestCase
             emailSubject: $emailSubject,
             publicTitle: 'Titre public',
             mainText: $mainText,
-            templateKey: null === $structuredContent ? 'default' : 'newsletter',
-            campaignType: null === $structuredContent ? null : MailingCampaignType::NEWSLETTER,
+            templateKey: null === $structuredContent ? 'default' : $campaignType->value,
+            campaignType: null === $structuredContent ? null : $campaignType,
+            bannerImagePath: $bannerImagePath,
             structuredContent: $structuredContent,
             callToActionLabel: 'Contact us',
             callToActionUrl: 'https://example.test/contact',

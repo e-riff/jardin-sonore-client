@@ -36,16 +36,18 @@
                                 </table>
                             </td>
                         </tr>
-                        <tr>
-                            <td style="padding:0;">
-                                <img
-                                    src="{{ absolute_url(asset(heroImagePath)) }}"
-                                    alt=""
-                                    width="600"
-                                    style="display:block; width:100%; height:auto; border:0; outline:none; text-decoration:none;"
-                                >
-                            </td>
-                        </tr>
+                        {% if heroImagePath %}
+                            <tr>
+                                <td style="padding:0;">
+                                    <img
+                                        src="{{ absolute_url(asset(heroImagePath)) }}"
+                                        alt=""
+                                        width="600"
+                                        style="display:block; width:100%; height:auto; border:0; outline:none; text-decoration:none;"
+                                    >
+                                </td>
+                            </tr>
+                        {% endif %}
                         <tr>
                             <td align="center" bgcolor="#f8f3f0" style="padding:28px 24px 24px 24px; background-color:#f8f3f0;">
                                 <h2 style="margin:0; color:#692019; font-size:30px; line-height:36px; font-weight:bold;">{{ campaign.publicTitle }}</h2>
