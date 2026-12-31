@@ -121,6 +121,24 @@ final class TwigNewsletterRendererTest extends TestCase
         self::assertStringContainsString('Proposition', $rendered->html);
     }
 
+    public function testOutreachOnlyShowsTheRecommendationsHeading(): void
+    {
+        $content = MailingCampaignContent::fromArray(['version' => 1, 'sections' => [
+            'proposal' => ['enabled' => true, 'blocks' => [['id' => 'p', 'kind' => 'paragraph', 'text' => 'Ateliers']]],
+            'approach' => ['enabled' => true, 'blocks' => [['id' => 'a', 'kind' => 'paragraph', 'text' => 'Écoute']]],
+            'recommendations' => ['enabled' => true, 'blocks' => []],
+        ]]);
+        $rendered = $this->renderCampaign('Objet', null, '', recommendations: [new MailingRecommendation('Livre', null, 'Lecture', 1)], structuredContent: $content, campaignType: MailingCampaignType::OUTREACH);
+
+        foreach ([$rendered->html, $rendered->text] as $body) {
+            self::assertStringNotContainsString('mailing.sections.', $body);
+            self::assertStringContainsString('Ateliers', $body);
+            self::assertStringContainsString('Écoute', $body);
+        }
+        self::assertStringContainsString('mailing.preview.email.recommendations_title', $rendered->html);
+        self::assertStringContainsString('Nos recommandations', $rendered->text);
+    }
+
     public function testNewsletterHidesDisabledSectionsInHtmlTextAndPreheader(): void
     {
         $rendered = $this->renderCampaign('Objet', null, '', recommendations: [new MailingRecommendation('Hidden book', null, 'Hidden recommendation', 1)], structuredContent: MailingCampaignContent::fromArray([
